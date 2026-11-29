@@ -52,19 +52,26 @@ document.addEventListener("DOMContentLoaded", function () {
         busy = true;
 
         try {
-            const res = await fetch(btn.dataset.url, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ action: "add" })
-            });
+            const res = await fetch(btn.dataset.url, { method: "POST" });
+
+            if (res.status === 401) {
+                if (confirm("로그인 후 이용할 수 있는 기능입니다.\n로그인하시겠습니까?")) {
+                    const back = encodeURIComponent(location.pathname + location.search);
+                    location.href = `/login?redirect=${back}`;
+                }
+                return;
+            }
             if (!res.ok) throw new Error("fail");
 
+            // 한 사람당 한 번: 누르면 추가, 다시 누르면 취소
             const data = await res.json();
             countEl.textContent = data.helpful_count;
+            btn.classList.toggle("is-active", data.helped);
+            btn.setAttribute("aria-pressed", String(data.helped));
         } catch (e) {
             alert("잠시 후 다시 시도해 주세요.");
+        } finally {
+            busy = false;
         }
-
-        busy = false;
     });
 });

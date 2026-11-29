@@ -7,14 +7,42 @@
     <img src="{{ url_for('static', filename='images/logo.png') }}" alt="EWHA MARKET">
   </a>
 
-  <!-- 가운데: 메뉴 -->
-  <nav class="header-nav">
+  <!-- 가운데: 메뉴 (홈 / 문구상점 / 무료나눔) -->
+  {% set ep = request.endpoint %}
+  {% set shop_menu = [
+    ('product_list', '상품 목록', ['product_list', 'view_item_detail']),
+    ('product_register', '상품 등록', ['product_register']),
+    ('review_list', '리뷰 목록', ['review_list', 'review_detail']),
+    ('review_register', '리뷰 등록', ['review_register']),
+  ] %}
+  {% set free_menu = [
+    ('giveaway_home', '나눔 목록', ['giveaway_home', 'giveaway_detail']),
+    ('free_register', '나눔 등록', ['free_register']),
+  ] %}
+  {% set shop_active = ep in ['product_list', 'view_item_detail', 'product_register', 'review_list', 'review_detail', 'review_register', 'wishlist'] %}
+  {% set free_active = ep in ['giveaway_home', 'giveaway_detail', 'free_register'] %}
+
+  <nav class="header-nav" aria-label="주 메뉴">
     <ul class="nav-list">
-      <li class="nav-item"><a href="{{ url_for('main_page') }}" class="nav-link{% if request.endpoint in ['hello', 'main_page'] %} nav-link--active{% endif %}">홈</a></li>
-      <li class="nav-item"><a href="{{ url_for('product_register') }}" class="nav-link{% if request.endpoint == 'product_register' %} nav-link--active{% endif %}">상품 등록</a></li>
-      <li class="nav-item"><a href="{{ url_for('product_list') }}" class="nav-link{% if request.endpoint in ['product_list', 'product_detail'] %} nav-link--active{% endif %}">상품 목록</a></li>
-      <li class="nav-item"><a href="{{ url_for('review_register') }}" class="nav-link{% if request.endpoint == 'review_register' %} nav-link--active{% endif %}">리뷰 등록</a></li>
-      <li class="nav-item"><a href="{{ url_for('review_list') }}" class="nav-link{% if request.endpoint in ['review_list', 'review_detail'] %} nav-link--active{% endif %}">리뷰 목록</a></li>
+      <li class="nav-item">
+        <a href="{{ url_for('main_page') }}" class="nav-link{% if ep == 'main_page' %} nav-link--active{% endif %}">홈</a>
+      </li>
+
+      {% for section_label, section_url, section_active, menu in [
+        ('문구상점', url_for('product_list'), shop_active, shop_menu),
+        ('무료나눔', url_for('giveaway_home'), free_active, free_menu),
+      ] %}
+      <li class="nav-item nav-item--has-sub">
+        <a href="{{ section_url }}" class="nav-link{% if section_active %} nav-link--active{% endif %}">{{ section_label }}</a>
+        <ul class="nav-sub" aria-label="{{ section_label }} 메뉴">
+          {% for endpoint, label, active_eps in menu %}
+          <li>
+            <a href="{{ url_for(endpoint) }}" class="nav-sub-link{% if ep in active_eps %} nav-sub-link--active{% endif %}"{% if ep in active_eps %} aria-current="page"{% endif %}>{{ label }}</a>
+          </li>
+          {% endfor %}
+        </ul>
+      </li>
+      {% endfor %}
     </ul>
   </nav>
 
@@ -33,3 +61,4 @@
   </div>
 
 </header>
+<script src="{{ url_for('static', filename='js/header.js') }}" defer></script>

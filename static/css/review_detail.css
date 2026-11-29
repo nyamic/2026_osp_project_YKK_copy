@@ -368,108 +368,57 @@ font-size: 16px;
 }
 
 
-/* 태블릿 */
+/* 태블릿 (리뷰 상세 전용 - 이전에는 상품 상세 클래스로 적혀 있어 적용되지 않았음) */
 @media (max-width: 900px) {
-  .product-detail-page .product-detail-container {
-    max-width: 650px;
-    gap: 22px;
-    padding: 65px 24px 75px;
+  .review-detail-page .review-detail-container {
+    max-width: 700px;
+    gap: 28px;
+    padding: 60px 24px 70px;
   }
 
-  .product-detail-page .product-detail-image {
-    flex-basis: 260px;
-    width: 260px;
-  }
-
-  .product-detail-page .product-title {
-    font-size: 18px;
-  }
-
-  .product-detail-page .product-price {
-    font-size: 24px;
+  .review-detail-page .review-detail-image {
+    flex-basis: 300px;
+    width: 300px;
   }
 }
 
-
-/* 모바일 */
-
+/* 모바일: 사진 위, 내용 아래 */
 @media (max-width: 767px) {
-  .product-detail-page .product-detail-container {
+  .review-detail-page .review-detail-container {
     flex-direction: column;
     align-items: center;
-
-    max-width: 450px;
-    gap: 30px;
-
-    padding: 48px 24px 60px;
+    max-width: 480px;
+    gap: 28px;
+    padding: 40px 20px 56px;
   }
 
-  .product-detail-page .product-detail-image {
+  .review-detail-page .review-detail-image {
     flex: none;
-
     width: 100%;
-    max-width: 350px;
-    height: auto;
-
-    aspect-ratio: 1 / 1;
+    max-width: 360px;
   }
 
-  .product-detail-page .product-detail-info {
+  .review-detail-page .review-detail-info {
     width: 100%;
-  }
-
-  .product-detail-page .product-title {
-    font-size: 20px;
-  }
-
-  .product-detail-page .seller-item {
-    font-size: 11px;
-  }
-
-  .product-detail-page .product-price {
-    font-size: 25px;
-  }
-
-  .product-detail-page .product-description-section {
-    height: 130px;
-  }
-
-  .product-detail-page .product-description {
-    font-size: 11px;
-  }
-
-  .product-detail-page .product-detail-actions .btn {
-    height: 38px;
-    font-size: 12px;
+    max-width: 100%;
   }
 }
 
-
-/* 작은 모바일 화면 */
-
+/* 작은 모바일 */
 @media (max-width: 479px) {
-  .product-detail-page .product-detail-container {
-    gap: 24px;
-    padding: 36px 18px 48px;
+  .review-detail-page .review-detail-container {
+    gap: 22px;
+    padding: 32px 16px 48px;
   }
 
-  .product-detail-page .product-detail-image {
-    max-width: 100%;
-  }
-
-  .product-detail-page .product-title {
-    font-size: 18px;
-  }
-
-  .product-detail-page .product-price {
-    font-size: 23px;
-  }
-
-  .product-detail-page .product-description {
-    font-size: 10px;
-  }
-
-  .product-detail-page .product-detail-actions {
+  .review-detail-page .review-detail-actions {
     gap: 8px;
   }
+}
+
+/* 내가 '도움이 돼요'를 누른 상태 */
+.review-detail-page .btn--helpful.is-active .helpful-count {
+  background-color: var(--review-coral);
+  border-color: var(--review-coral);
+  color: #fff;
 }

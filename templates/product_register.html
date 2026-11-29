@@ -3,16 +3,17 @@
 {% block section %}
 
 <link rel="stylesheet" href="{{ url_for('static', filename='css/product_register.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/form_validation.css') }}">
 
 {% include 'common/header.html' %}
 
 <main class="page-background product-register-page">
   <section class="product-register-container">
-    <form class="product-register-form" action="{{ url_for('regist_product') }}" method="POST" enctype="multipart/form-data">
+    <form data-validate class="product-register-form" action="{{ url_for('regist_product') }}" method="POST" enctype="multipart/form-data">
 
       <!-- 상품 이미지 -->
       <div class="product-image-section">
-        <div class="image-upload">
+        <div class="image-upload" data-error-anchor>
           <label for="product-image" class="image-upload__label">
             파일 선택
           </label>
@@ -21,6 +22,8 @@
             id="product-image"
             name="productImage"
             accept="image/*"
+            data-label="상품 이미지"
+            multiple
             required
           >
           <img
@@ -28,6 +31,15 @@
             class="image-upload__preview"
             alt="상품 이미지 미리보기"
           >
+
+          <!-- 여러 장 선택 시: 몇 번째 사진인지, 이전/다음 -->
+          <div class="image-count" hidden>
+            <span id="product-image-count">0 / 0</span>
+          </div>
+          <div class="image-navigation" hidden>
+            <button type="button" id="product-image-prev" aria-label="이전 사진">&#10094;</button>
+            <button type="button" id="product-image-next" aria-label="다음 사진">&#10095;</button>
+          </div>
         </div>
       </div>
 
@@ -37,7 +49,7 @@
 
           <div class="form-group">
             <label for="writer-id">작성자 ID</label>
-            <input type="text" id="writer-id" name="writerId" required>
+            <input type="text" id="writer-id" name="writerId" value="{{ writer_id }}" readonly aria-readonly="true" title="로그인한 아이디로 자동 입력됩니다">
           </div>
 
           <div class="form-group">
@@ -47,7 +59,7 @@
 
           <div class="form-group">
             <label for="product-price">가격</label>
-            <input type="number" id="product-price" name="productPrice" placeholder="₩" required>
+            <input type="number" id="product-price" name="productPrice" placeholder="₩" min="0" step="1" data-rule="price" required>
           </div>
 
           <div class="form-group">
@@ -97,7 +109,7 @@
           <button type="submit" class="btn btn--submit">
             상품 등록
           </button>
-          <button type="button" class="btn btn--cancel">
+          <button type="button" class="btn btn--cancel" onclick="location.href='{{ url_for('product_list') }}'">
             취소
           </button>
         </div>
@@ -109,4 +121,5 @@
 
 {% include 'common/footer.html' %}
 <script src="{{ url_for('static', filename='js/product_register.js') }}"></script>
+<script src="{{ url_for('static', filename='js/form_validation.js') }}"></script>
 {% endblock section %}

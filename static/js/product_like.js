@@ -23,8 +23,8 @@ document.addEventListener("DOMContentLoaded", function () {
                 button.dataset.liked = String(liked);
 
                 icon.src = liked
-                    ? "/static/images/heart_filled.png"
-                    : "/static/images/heart_empty.png";
+                    ? "/static/images/heart_filled.svg"
+                    : "/static/images/heart_empty.svg";
             }
 
             try {
@@ -84,7 +84,11 @@ document.addEventListener("DOMContentLoaded", function () {
             });
 
             if (response.status === 401) {
-                alert("로그인 후 이용할 수 있습니다.");
+                if (confirm("로그인 후 이용할 수 있는 기능입니다.\n로그인하시겠습니까?")) {
+                    // 로그인 후 지금 보던 페이지로 돌아오기
+                    const back = encodeURIComponent(location.pathname + location.search);
+                    location.href = `/login?redirect=${back}`;
+                }
                 return;
             }
 

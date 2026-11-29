@@ -24,16 +24,16 @@
       {% elif not reviews %}
 
       <!-- 등록된 리뷰가 없는 경우 -->
-      <p class="review-list-message">
+      <p class="review-list-message review-list-message--empty">
         등록된 리뷰가 없습니다.
       </p>
 
       {% else %}
 
-      <!-- 리뷰 정렬 -->
+      <!-- 리뷰 정렬 (상품 목록 필터 툴바와 같은 위치·모양) -->
       <div class="review-sort">
-        <form action="{{ url_for('review_list') }}" method="get">
-          <select name="sort" onchange="this.form.submit()">
+        <form action="{{ url_for('review_list') }}" method="get" class="filter-toolbar">
+          <select name="sort" class="filter-select" aria-label="리뷰 정렬" onchange="this.form.submit()">
             <option value="latest" {% if sort == 'latest' %}selected{% endif %}>
                 최신순
             </option>
@@ -104,6 +104,20 @@
           </a>
         </div>
 
+        {% endfor %}
+
+        {# 리뷰가 한 페이지 분량보다 적어도 페이지네이션 위치가 고정되도록 빈 칸 채우기 #}
+        {% for _ in range(per_page - reviews|length) %}
+        <div class="review-card review-card--placeholder" aria-hidden="true">
+          <div class="review-link">
+            <div class="review-image"></div>
+            <div class="review-info">
+              <p class="review-title">&nbsp;</p>
+              <div class="review-rating"><span class="star"></span></div>
+              <p class="review-content">&nbsp;<br>&nbsp;<br>&nbsp;</p>
+            </div>
+          </div>
+        </div>
         {% endfor %}
 
       </div>

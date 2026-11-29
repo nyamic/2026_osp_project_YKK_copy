@@ -417,3 +417,8 @@
     gap: 8px;
   }
 }
+/* 사진이 한 장이면 숫자와 이전/다음 버튼 숨김 */
+.product-detail-page .image-count[hidden],
+.product-detail-page .image-navigation[hidden] {
+  display: none;
+}

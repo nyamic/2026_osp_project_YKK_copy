@@ -89,14 +89,17 @@
         <p class="product-list-message" role="alert">{{ list_error }}</p>
 
         {% elif not products %}
-        <p class="product-list-message">등록된 상품이 없습니다.</p>
+        <p class="product-list-message product-list-message--empty">
+          {% if filtered %}조건에 맞는 상품이 없습니다.{% else %}등록된 상품이 없습니다.{% endif %}
+        </p>
 
         {% else %}
         <div class="product-list">
           {% for product in products %}
-          <div class="product-card">
+          <div class="product-card{% if product.sold %} product-card--sold{% endif %}">
             <div class="product-image">
               <a href="{{ url_for('view_item_detail', name=product.key) }}" class="product-link">
+                {% if product.sold %}<span class="sold-badge">판매완료</span>{% endif %}
                 {% if product.img_path %}
                 <img
                   src="{{ url_for('static', filename='images/' ~ product.img_path) }}"
@@ -109,7 +112,7 @@
               <button type="button" class="like-button" data-product-name="{{ product.name }}" aria-label="{{ product.name }} 좋아요">
                 <img
                   class="like-icon"
-                  src="{{ url_for('static', filename='images/heart_empty.png') }}"
+                  src="{{ url_for('static', filename='images/heart_empty.svg') }}"
                   alt=""
                 >
               </button>
@@ -122,6 +125,17 @@
               </div>
             </a>
             <p class="like-message"></p>
+          </div>
+          {% endfor %}
+
+          {# 상품이 한 페이지 분량보다 적어도 페이지네이션 위치가 고정되도록 빈 칸 채우기 #}
+          {% for _ in range(per_page - products|length) %}
+          <div class="product-card product-card--placeholder" aria-hidden="true">
+            <div class="product-image"></div>
+            <div class="product-info">
+              <p class="product-name">&nbsp;</p>
+              <p class="product-price">&nbsp;</p>
+            </div>
           </div>
           {% endfor %}
         </div>

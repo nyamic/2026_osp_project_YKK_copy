@@ -26,7 +26,8 @@ imageInput.addEventListener("change", function () {
   const validFiles = newFiles.filter((file) => file.type.startsWith("image/"));
 
   if (validFiles.length !== newFiles.length) {
-    alert("이미지 파일만 선택해 주세요.");
+    // form_validation.js가 이 문구를 이미지 상자 아래에 띄움
+    imageInput.dataset.rejectMessage = "이미지 파일만 선택해 주세요.";
   }
 
   if (validFiles.length === 0) return;

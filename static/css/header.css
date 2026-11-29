@@ -80,7 +80,7 @@ body > main {
 
 .nav-list {
     width: 100%;
-    max-width: 700px;
+    max-width: 420px;
     height: 100%;
 
     display: flex;
@@ -208,4 +208,162 @@ body > main {
 .user-auth-divider {
     color: white;
     font-size: 12px;
+}
+
+/* =========================
+   세부 메뉴 (문구상점 / 무료나눔)
+========================= */
+.header {
+    position: relative;
+    z-index: 100;
+}
+
+.nav-item--has-sub {
+    position: relative;
+}
+
+.nav-sub {
+    position: absolute;
+    top: calc(100% - 14px);
+    left: 50%;
+    z-index: 10;
+
+    min-width: 128px;
+    margin: 0;
+    padding: 8px 0;
+    list-style: none;
+
+    border: 1px solid #e3d8bd;
+    border-radius: 12px;
+    background-color: #FFF9E8;
+    box-shadow: 0 6px 16px rgba(56, 37, 31, 0.12);
+
+    /* 평소에는 숨김 */
+    opacity: 0;
+    visibility: hidden;
+    transform: translate(-50%, -4px);
+    transition: opacity 0.15s ease, transform 0.15s ease, visibility 0.15s;
+}
+
+/* 마우스를 올리거나 키보드(Tab)로 들어오면 펼침 */
+.nav-item--has-sub:hover .nav-sub,
+.nav-item--has-sub:focus-within .nav-sub {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(-50%, 0);
+}
+
+.nav-sub-link {
+    display: block;
+    padding: 8px 20px;
+
+    color: #38251F;
+    font-size: 15px;
+    text-align: center;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.nav-sub-link:hover,
+.nav-sub-link:focus-visible {
+    background-color: #FFE98A;
+    outline: none;
+}
+
+/* 지금 보고 있는 세부 메뉴 */
+.nav-sub-link--active {
+    color: #FF514F;
+}
+
+/* 터치 기기: 탭해서 연 세부 메뉴 */
+.nav-item--has-sub.is-open .nav-sub {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(-50%, 0);
+}
+
+/* =========================
+   반응형
+========================= */
+
+/* 태블릿: 메뉴 간격과 여백 줄이기 */
+@media (max-width: 1024px) {
+    .header {
+        padding: 0 20px 0 16px;
+    }
+
+    .header-nav {
+        padding: 0 24px;
+    }
+
+    .nav-list {
+        max-width: 340px;
+    }
+}
+
+/* 모바일: 1줄(로고 + 사용자) / 2줄(메뉴) */
+@media (max-width: 767px) {
+    .header {
+        height: auto;
+        flex-wrap: wrap;
+        padding: 8px 14px 0;
+        row-gap: 2px;
+    }
+
+    .header-logo {
+        width: 110px;
+        height: 46px;
+    }
+
+    .header-user {
+        width: auto;
+    }
+
+    .user-greeting {
+        font-size: 12px;
+    }
+
+    .user-auth {
+        height: 28px;
+        padding: 0 14px;
+    }
+
+    .user-auth-link {
+        font-size: 13px;
+    }
+
+    .header-nav {
+        order: 3;
+        flex-basis: 100%;
+        height: 44px;
+        padding: 0;
+    }
+
+    .nav-list {
+        max-width: 320px;
+        justify-content: space-around;
+    }
+
+    .nav-link {
+        font-size: 16px;
+    }
+
+    .nav-link::after {
+        bottom: 6px;
+        height: 3px;
+    }
+
+    .nav-sub {
+        top: calc(100% - 2px);
+    }
+}
+
+/* 아주 좁은 화면: 인사말이 로고와 겹치지 않게 */
+@media (max-width: 379px) {
+    .user-greeting {
+        max-width: 170px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
 }

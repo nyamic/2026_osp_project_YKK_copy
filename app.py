@@ -1,14 +1,13 @@
 import os
 import json
 import re
-from flask import Flask, jsonify, render_template, request, session, abort, redirect, url_for
-from flask import Flask, jsonify, render_template, request, session, abort, redirect, url_for
-from database import DBhandler
-from requests.exceptions import RequestException
+import uuid
 from datetime import datetime
 
-import os
-import uuid
+from flask import Flask, jsonify, render_template, request, session, abort, redirect, url_for
+from requests.exceptions import RequestException
+
+from database import DBhandler
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY", "dev-secret-key")
@@ -26,8 +25,8 @@ DB_DISABLED_MESSAGE = """
 """
 LOGIN_REQUIRED_MESSAGE = """
     <script>
-        if (confirm("로그인이 필요한 기능입니다.\\n로그인 페이지로 이동할까요?")) {
-            location.href = "/login";
+        if (confirm("로그인 후 이용할 수 있는 기능입니다.\\n로그인하시겠습니까?")) {
+            location.href = "/login?redirect=" + encodeURIComponent(location.pathname + location.search);
         } else if (history.length > 1) {
             history.back();
         } else {
@@ -43,6 +42,22 @@ def allowed_file(filename):
         '.' in filename and
         filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
     )
+def save_image(image_file):
+    """업로드 이미지를 겹치지 않는 이름(uuid)으로 저장하고 파일명을 돌려준다."""
+    ext = image_file.filename.rsplit(".", 1)[1].lower()
+    img_name = f"{uuid.uuid4().hex}.{ext}"
+    os.makedirs("static/images", exist_ok=True)
+    image_file.save(os.path.join("static/images", img_name))
+    return img_name
+
+def parse_price(value, default=None):
+    """가격 필터 값을 0 이상의 정수로 바꾼다. 숫자가 아니면 default."""
+    try:
+        price = int(value)
+    except (TypeError, ValueError):
+        return default
+    return price if price >= 0 else default
+
 def make_date_text(created_at):
     s = str(created_at)
     if len(s) != 8 or not s.isdigit():
@@ -63,8 +78,24 @@ def make_date_text(created_at):
     return f"{d.year}.{d.month:02d}.{d.day:02d} · {ago}"
 
 @app.route('/')
-def hello():
-    return render_template('main.html')
+@app.route("/main")
+def main_page():
+    products = []
+    list_error = None
+
+    if DB is None:
+        list_error = "DB 설정이 없어 상품 목록을 불러올 수 없습니다."
+    else:
+        try:
+            products = DB.get_products()
+        except RequestException:
+            app.logger.exception("홈 상품 목록 조회 실패")
+            list_error = "상품 목록을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요."
+
+    # 판매 중인 상품을 먼저, 그 안에서 최신 등록순으로 6개
+    products.sort(key=lambda p: (not p.get("sold"), p.get("created_at", 0)), reverse=True)
+
+    return render_template("main.html", products=products[:6], list_error=list_error)
     
 @app.route("/view_detail/<name>")
 def view_item_detail(name):
@@ -73,34 +104,31 @@ def view_item_detail(name):
     if DB is None:
         data = {"seller_id": "test", "address": "서울특별시 서대문구 이화여대길 52",
                 "price": 5000, "status": "새 상품", "img_path": "product1.jpg"}
-        return render_template("product_detail.html", name=name, data=data, img_path="product1.jpg", logged_in=logged_in, sold=True)
+        return render_template("product_detail.html", name=name, data=data, img_path="product1.jpg",
+                               images=["product1.jpg"], logged_in=logged_in, sold=True)
 
     data = DB.get_item_byname(str(name))
     if data is None:
         abort(404)
     img_path = data.get("img_path")
-    return render_template("product_detail.html", name=name, data=data, img_path=img_path, logged_in=logged_in, sold=bool(data.get("sold")))
-
-@app.route('/register-items')
-def register_items():
-    return render_template('reg_items.html')
-
-@app.route("/submit_item")
-def reg_item_submit():
-    name=request.args.get("name")
-    status=request.args.get("status")
-    return "Input name:" + name + " input status:" + status
+    # 예전 상품은 img_path 한 장만 있으므로 그것을 목록으로 사용
+    images = [i for i in (data.get("images") or []) if i] or ([img_path] if img_path else [])
+    return render_template("product_detail.html", name=name, data=data, img_path=img_path,
+                           images=images, logged_in=logged_in, sold=bool(data.get("sold")))
 
 @app.route("/submit_item_post", methods=["POST"])
 def regist_product():
         if DB is None:
             return DB_DISABLED_MESSAGE
+        user_id = session.get("id")
+        if user_id is None:
+            return LOGIN_REQUIRED_MESSAGE, 401
         data = request.form
-        image_file = request.files.get("productImage")
+        # 사진은 여러 장 올릴 수 있음 (첫 장이 대표 사진)
+        image_files = [f for f in request.files.getlist("productImage") if f and f.filename]
 
         # 필수 항목 검사
         required_fields = [
-            "writerId",
             "productName",
             "productPrice",
             "category",
@@ -119,14 +147,14 @@ def regist_product():
                 """
 
         # 이미지 검사
-        if not image_file or not image_file.filename:
+        if not image_files:
             return """
             <script>
                 alert("상품 이미지를 등록해주세요.");
                 history.back();
             </script>
             """
-        if not allowed_file(image_file.filename):
+        if not all(allowed_file(f.filename) for f in image_files):
             return """
             <script>
                 alert("지원하지 않는 이미지 형식입니다.\\nPNG, JPG, JPEG, GIF, WEBP 파일만 업로드할 수 있습니다.");
@@ -147,12 +175,11 @@ def regist_product():
             </script>
             """
 
-        # 이미지 저장
-        img_name = image_file.filename
-        image_file.save("static/images/{}".format(img_name))
+        # 이미지 저장 (같은 이름 파일 덮어쓰기 방지)
+        img_names = [save_image(f) for f in image_files]
 
         item_data = {
-            "seller_id": data["writerId"],
+            "seller_id": user_id,
             "price": price,
             "address": data["address"],
             "status": data["productStatus"],
@@ -160,7 +187,7 @@ def regist_product():
             "description": data["productDescription"]
         }
         # DB 등록
-        DB.insert_item(data["productName"], item_data, img_name)
+        DB.insert_item(data["productName"], item_data, img_names)
 
         return redirect(url_for("product_list"))
 
@@ -268,10 +295,6 @@ def register_user():
         f'location.href = "{url_for("login")}";</script>'
     )
 
-@app.route("/main")
-def main_page():
-    return render_template("main.html")
-
 @app.route("/products")
 def product_list():
     products = []
@@ -302,8 +325,8 @@ def product_list():
                 conditions = []
             if "__none__" in locations:
                 locations = []
-            min_price = int(min_price or 0)
-            max_price = int(max_price) if max_price else None
+            min_price = parse_price(min_price, 0)
+            max_price = parse_price(max_price)
 
             filtered_products = []
 
@@ -367,21 +390,24 @@ def product_list():
 
     start = (page - 1) * per_page
 
+    # 정렬·페이지 외의 조건이 걸려 있으면 '조건에 맞는 상품 없음'으로 안내
+    filtered = bool(set(request.args) - {"page", "sort"})
+
     return render_template(
         "product_list.html",
         products=products[start:start + per_page],
+        per_page=per_page,
+        filtered=filtered,
         page=page,
         total_pages=total_pages,
         list_error=list_error,
     ), (503 if list_error else 200)
 
-@app.route("/products/detail")
-def product_detail():
-    return render_template("product_detail.html")
-
 @app.route("/products/register")
 def product_register():
-    return render_template("product_register.html")
+    if session.get("id") is None:
+        return LOGIN_REQUIRED_MESSAGE, 401
+    return render_template("product_register.html", writer_id=session["id"])
 
 
 @app.route("/reviews")
@@ -428,6 +454,7 @@ def review_list():
     return render_template(
         "review_list.html",
         reviews=reviews[start:start + per_page],
+        per_page=per_page,
         page=page,
         total_pages=total_pages,
         sort=sort,
@@ -441,35 +468,52 @@ def review_detail(review_key):
     review = DB.get_review_bykey(review_key)
     if review is None:
         return "존재하지 않는 리뷰입니다.", 404
+    user_id = session.get("id")
     return render_template("review_detail.html", review=review,
+                           helped=bool(user_id) and user_id in review["helpful_users"],
                            date_text=make_date_text(review["created_at"]))
 @app.route("/reviews/<review_key>/helpful", methods=["POST"])
 def review_helpful(review_key):
     if DB is None:
         return jsonify({"error": "DB not connected"}), 503
-    data = request.get_json(silent=True) or {}
-    delta = 1 if data.get("action") == "add" else -1
-    count = DB.update_helpful(review_key, delta)
-    if count is None:
+    user_id = session.get("id")
+    if user_id is None:
+        return jsonify({"error": "Login required"}), 401
+    result = DB.toggle_helpful(review_key, user_id)
+    if result is None:
         return jsonify({"error": "not found"}), 404
-    return jsonify({"helpful_count": count})
+    count, helped = result
+    return jsonify({"helpful_count": count, "helped": helped})
 
 @app.route("/reviews/register")
 def review_register():
-    return render_template("review_register.html")
+    if session.get("id") is None:
+        return LOGIN_REQUIRED_MESSAGE, 401
+    return render_template("review_register.html", writer_id=session["id"])
+
+@app.route("/giveaways/register")
+def free_register():
+    if session.get("id") is None:
+        return LOGIN_REQUIRED_MESSAGE, 401
+    return render_template("free_register.html", writer_id=session["id"])
 
 @app.route("/regist/review", methods=["POST"])
 def regist_review():
-    data = request.form
+    if DB is None:
+        return DB_DISABLED_MESSAGE
+    writer_id = session.get("id")
+    if writer_id is None:
+        return LOGIN_REQUIRED_MESSAGE, 401
+    data = request.form.to_dict()
+    data["writerId"] = writer_id
     image_file = request.files.get("reviewImage")
-    
-    writer_id = data.get("writerId", "").strip()
+
     product_name = data.get("productName", "").strip()
     rating = data.get("rating", "").strip()
     title = data.get("reviewTitle", "").strip()
     content = data.get("reviewContent", "").strip()
 
-    if not all([writer_id, product_name, rating, title, content]):
+    if not all([product_name, rating, title, content]):
         return """
         <script>
             alert("모든 항목을 입력해주세요.");
@@ -501,8 +545,7 @@ def regist_review():
         </script>
         """
 
-    img_name = image_file.filename
-    image_file.save("static/images/{}".format(img_name))
+    img_name = save_image(image_file)
 
     DB.insert_review(data, img_name)
 
@@ -613,11 +656,14 @@ def giveaway_home():
 def free_submit_post():
     if DB is None:
         return DB_DISABLED_MESSAGE
+    writer_id = session.get("id")
+    if writer_id is None:
+        return LOGIN_REQUIRED_MESSAGE, 401
 
     data = request.form.to_dict()
+    data["writerId"] = writer_id
     image_files = request.files.getlist("freeImage")
 
-    writer_id = data.get("writerId", "").strip()
     product_name = data.get("productName", "").strip()
     product_status = data.get("productStatus", "").strip()
     sharing_location = data.get("sharingLocation", "").strip()
@@ -627,7 +673,6 @@ def free_submit_post():
     product_description = data.get("productDescription", "").strip()
 
     if not all([
-        writer_id,
         product_name,
         product_status,
         sharing_location,
@@ -676,16 +721,7 @@ def free_submit_post():
             </script>
             """
 
-    os.makedirs("static/images", exist_ok=True)
-
-    img_names = []
-
-    for image_file in image_files:
-        ext = image_file.filename.rsplit(".", 1)[1].lower()
-        img_name = f"{uuid.uuid4().hex}.{ext}"
-
-        image_file.save(os.path.join("static/images", img_name))
-        img_names.append(img_name)
+    img_names = [save_image(image_file) for image_file in image_files]
 
     DB.insert_free(data, img_names)
 

@@ -3,16 +3,17 @@
 {% block section %}
 
 <link rel="stylesheet" href="{{ url_for('static', filename='css/review_register.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/form_validation.css') }}">
 
 {% include 'common/header.html' %}
 
 <main class="page-background review-register-page">
   <section class="review-register-container">
-    <form class="review-register-form" action="{{ url_for('regist_review') }}" method="POST" enctype="multipart/form-data">
+    <form data-validate class="review-register-form" action="{{ url_for('regist_review') }}" method="POST" enctype="multipart/form-data">
 
       <!-- 왼쪽: 리뷰 이미지 업로드 -->
       <div class="review-image-section">
-        <div class="image-upload">
+        <div class="image-upload" data-error-anchor>
           <label for="review-image" class="image-upload__label">
             파일 선택
           </label>
@@ -21,6 +22,7 @@
             id="review-image"
             name="reviewImage"
             accept="image/*"
+            data-label="리뷰 이미지"
             required
           >
           <img
@@ -38,12 +40,7 @@
 
           <div class="form-group">
             <label for="review-writer-id">작성자 ID</label>
-            <input
-              type="text"
-              id="review-writer-id"
-              name="writerId"
-              required
-            >
+            <input type="text" id="review-writer-id" name="writerId" value="{{ writer_id }}" readonly aria-readonly="true" title="로그인한 아이디로 자동 입력됩니다">
           </div>
 
           <div class="form-group">
@@ -106,7 +103,7 @@
           <button type="submit" class="btn btn--submit">
             리뷰 등록
           </button>
-          <button type="button" class="btn btn--cancel">
+          <button type="button" class="btn btn--cancel" onclick="location.href='{{ url_for('review_list') }}'">
             취소
           </button>
         </div>
@@ -118,4 +115,5 @@
 
 {% include 'common/footer.html' %}
 <script src="{{ url_for('static', filename='js/review_register.js') }}"></script>
+<script src="{{ url_for('static', filename='js/form_validation.js') }}"></script>
 {% endblock section %}

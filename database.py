@@ -25,13 +25,18 @@ class DBhandler:
         firebase = pyrebase.initialize_app(config)
         self.db = firebase.database()
     
-    def insert_item(self, name, data, img_path):
+    def insert_item(self, name, data, img_paths):
+        # img_paths: 저장한 사진 파일명 목록. 목록 화면은 첫 장(img_path)을, 상세 화면은 전체(images)를 사용
+        if isinstance(img_paths, str):
+            img_paths = [img_paths]
+        img_path = img_paths[0] if img_paths else ""
         item_info = {
             "seller_id": data["seller_id"],
             "price": int(data["price"]),
             "address": data["address"],
             "status": data["status"],
             "img_path": img_path,
+            "images": list(img_paths),
             "category": data.get("category", ""),
             "description": data["description"],
             "created_at": int(time.time())
@@ -106,7 +111,8 @@ class DBhandler:
                 "status": item.get("status", ""),
                 "address": item.get("address", ""),
                 "category": item.get("category", ""),
-                "created_at": int(item.get("created_at", 0) or 0)
+                "created_at": int(item.get("created_at", 0) or 0),
+                "sold": bool(item.get("sold"))
             })
 
         return products
@@ -135,6 +141,7 @@ class DBhandler:
                 "name": name,
                 "price": int(item.get("price", 0) or 0),
                 "img_path": item.get("img_path") or "",
+                "sold": bool(item.get("sold")),
             })
 
         return products
@@ -155,22 +162,22 @@ class DBhandler:
         return result.val()
 
     def get_heart_counts(self):
-        result = self.db.child("heart").get()
+        """상품별 좋아요 수: {상품이름: 개수}
+        heart/{사용자}/{상품이름}/liked 구조를 dict로 한 번에 읽어서 센다.
+        (pyrebase의 Pyre 객체에는 each()가 없어서, 예전 코드는 좋아요 기록이
+        하나라도 생기면 AttributeError로 상품 목록이 500 오류가 났음)"""
+        hearts = self.db.child("heart").get().val() or {}
         counts = {}
 
-        if result.val() is None:
-            return counts
-
-        for user in result.each() or []:
-            for product in user.each() or []:
-                product_data = product.val() or {}
-
-                if product_data.get("liked", False):
-                    name = product.key()
+        for user_hearts in hearts.values():
+            if not isinstance(user_hearts, dict):
+                continue
+            for name, info in user_hearts.items():
+                if isinstance(info, dict) and info.get("liked") is True:
                     counts[name] = counts.get(name, 0) + 1
 
         return counts
-        
+
     def get_review_bykey(self, review_key):
         review = self.db.child("review").child(review_key).get().val()
         if not isinstance(review, dict):
@@ -184,17 +191,32 @@ class DBhandler:
             "img_path": review.get("img_path") or "",
             "created_at": review.get("created_at", ""),
             "helpful_count": int(review.get("helpful_count", 0) or 0),
-            "writer_id": review.get("writerId", "") 
-        } 
-      
-    def update_helpful(self, review_key, delta):
-        review = self.db.child("review").child(review_key).get().val()
+            "writer_id": review.get("writerId", ""),
+            "helpful_users": list((review.get("helpful_users") or {}).keys()),
+        }
+
+    def toggle_helpful(self, review_key, user_id):
+        """사용자별로 '도움이 돼요'를 한 번만 반영한다. 다시 누르면 취소.
+        반환값: (새 개수, 지금 누른 상태인지) / 리뷰가 없으면 None"""
+        ref = self.db.child("review").child(review_key)
+        review = ref.get().val()
         if not isinstance(review, dict):
             return None
-        count = int(review.get("helpful_count", 0) or 0) + delta
-        count = max(0, count)
+        users = review.get("helpful_users") or {}
+        count = int(review.get("helpful_count", 0) or 0)
+        user_id = str(user_id)
+
+        if user_id in users:
+            helped = False
+            count = max(0, count - 1)
+            self.db.child("review").child(review_key).child("helpful_users").child(user_id).remove()
+        else:
+            helped = True
+            count += 1
+            self.db.child("review").child(review_key).child("helpful_users").child(user_id).set(True)
+
         self.db.child("review").child(review_key).update({"helpful_count": count})
-        return count
+        return count, helped
     
     def insert_review(self, data, img_path):
         review_info = {
