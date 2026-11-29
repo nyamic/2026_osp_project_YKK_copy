@@ -559,7 +559,19 @@ def giveaway_home():
         page_numbers=page_numbers,
         list_error=list_error,
     ), (503 if list_error else 200)
-  
+
+@app.route("/giveaways/detail")
+def giveaway_detail():
+    free_key = request.args.get("free_key")
+
+    if not free_key or DB is None:
+        return redirect(url_for("giveaway_home"))
+
+    free = DB.get_free(free_key)
+    if free is None:
+        return redirect(url_for("giveaway_home"))
+
+    return render_template("free_detail.html", free=free)
 
 @app.route("/buy_item/<name>", methods=["POST"])
 def buy_item(name):

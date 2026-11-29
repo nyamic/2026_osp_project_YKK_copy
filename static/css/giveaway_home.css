@@ -50,6 +50,12 @@
   min-width: 0;
 }
 
+.giveaway-page .giveaway-card-link {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
 /* 기존 상품 이미지 사용 */
 .giveaway-page .giveaway-image {
   width: 100%;
