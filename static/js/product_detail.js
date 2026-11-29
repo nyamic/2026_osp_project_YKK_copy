@@ -7,7 +7,7 @@ async function handleBuy() {
   const btn = document.getElementById("buyBtn");
 
   if (!isLoggedIn()) {
-    if (confirm("로그인이 필요한 서비스입니다. 로그인 페이지로 이동할까요?")) {
+    if (confirm("로그인 후 이용할 수 있는 기능입니다.\n로그인하시겠습니까?")) {
       const back = encodeURIComponent(location.pathname + location.search);
       location.href = `/login?redirect=${back}`;
     }

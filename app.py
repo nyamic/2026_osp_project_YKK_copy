@@ -26,8 +26,8 @@ DB_DISABLED_MESSAGE = """
 """
 LOGIN_REQUIRED_MESSAGE = """
     <script>
-        if (confirm("로그인이 필요한 기능입니다.\\n로그인 페이지로 이동할까요?")) {
-            location.href = "/login";
+        if (confirm("로그인 후 이용할 수 있는 기능입니다.\\n로그인하시겠습니까?")) {
+            location.href = "/login?redirect=" + encodeURIComponent(location.pathname + location.search);
         } else if (history.length > 1) {
             history.back();
         } else {
