@@ -274,3 +274,96 @@ body > main {
 .nav-sub-link--active {
     color: #FF514F;
 }
+
+/* 터치 기기: 탭해서 연 세부 메뉴 */
+.nav-item--has-sub.is-open .nav-sub {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(-50%, 0);
+}
+
+/* =========================
+   반응형
+========================= */
+
+/* 태블릿: 메뉴 간격과 여백 줄이기 */
+@media (max-width: 1024px) {
+    .header {
+        padding: 0 20px 0 16px;
+    }
+
+    .header-nav {
+        padding: 0 24px;
+    }
+
+    .nav-list {
+        max-width: 340px;
+    }
+}
+
+/* 모바일: 1줄(로고 + 사용자) / 2줄(메뉴) */
+@media (max-width: 767px) {
+    .header {
+        height: auto;
+        flex-wrap: wrap;
+        padding: 8px 14px 0;
+        row-gap: 2px;
+    }
+
+    .header-logo {
+        width: 110px;
+        height: 46px;
+    }
+
+    .header-user {
+        width: auto;
+    }
+
+    .user-greeting {
+        font-size: 12px;
+    }
+
+    .user-auth {
+        height: 28px;
+        padding: 0 14px;
+    }
+
+    .user-auth-link {
+        font-size: 13px;
+    }
+
+    .header-nav {
+        order: 3;
+        flex-basis: 100%;
+        height: 44px;
+        padding: 0;
+    }
+
+    .nav-list {
+        max-width: 320px;
+        justify-content: space-around;
+    }
+
+    .nav-link {
+        font-size: 16px;
+    }
+
+    .nav-link::after {
+        bottom: 6px;
+        height: 3px;
+    }
+
+    .nav-sub {
+        top: calc(100% - 2px);
+    }
+}
+
+/* 아주 좁은 화면: 인사말이 로고와 겹치지 않게 */
+@media (max-width: 379px) {
+    .user-greeting {
+        max-width: 170px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+}

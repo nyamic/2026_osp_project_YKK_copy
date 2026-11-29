@@ -385,3 +385,10 @@
   color: #7a6a64;
   cursor: default;
 }
+
+/* 한 줄로 쌓이는 태블릿 폭에서 입력칸이 화면 끝까지 과하게 늘어나지 않게 폭 제한 */
+@media (max-width: 1040px) {
+  .review-register-page .review-register-container {
+    max-width: 600px;
+  }
+}

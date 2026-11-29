@@ -221,12 +221,18 @@ ul {
 .deco-right-wave { right: 152px; top: 332px; width: 60px; }
 
 /* ===== 반응형 ===== */
-@media (max-width: 960px) {
+@media (max-width: 767px) {
   .container { width: 90%; }
 
+  .product-page {
+    padding-top: 80px;
+  }
+
+  /* minmax(0, 1fr): 긴 상품명 때문에 칸이 화면 밖으로 늘어나지 않게 */
   .wishlist {
-    grid-template-columns: repeat(2, 1fr);
-    column-gap: 20px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 40px;   /* 카드 뒤 노란 박스(-14px)끼리 겹치지 않게 */
+    row-gap: 48px;
   }
 
   .product-image {
@@ -236,4 +242,18 @@ ul {
   }
 
   .deco { display: none; }
+}
+/* 작은 모바일 */
+@media (max-width: 479px) {
+  .product-page {
+    padding-top: 56px;
+  }
+
+  .container {
+    width: calc(100% - 40px);
+  }
+
+  .wishlist {
+    column-gap: 32px;
+  }
 }
