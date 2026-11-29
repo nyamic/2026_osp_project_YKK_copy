@@ -25,13 +25,18 @@ class DBhandler:
         firebase = pyrebase.initialize_app(config)
         self.db = firebase.database()
     
-    def insert_item(self, name, data, img_path):
+    def insert_item(self, name, data, img_paths):
+        # img_paths: 저장한 사진 파일명 목록. 목록 화면은 첫 장(img_path)을, 상세 화면은 전체(images)를 사용
+        if isinstance(img_paths, str):
+            img_paths = [img_paths]
+        img_path = img_paths[0] if img_paths else ""
         item_info = {
             "seller_id": data["seller_id"],
             "price": int(data["price"]),
             "address": data["address"],
             "status": data["status"],
             "img_path": img_path,
+            "images": list(img_paths),
             "category": data.get("category", ""),
             "description": data["description"],
             "created_at": int(time.time())
@@ -172,7 +177,7 @@ class DBhandler:
                     counts[name] = counts.get(name, 0) + 1
 
         return counts
-        
+
     def get_review_bykey(self, review_key):
         review = self.db.child("review").child(review_key).get().val()
         if not isinstance(review, dict):

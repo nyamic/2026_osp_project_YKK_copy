@@ -48,3 +48,36 @@ function goBack() {
 
 document.getElementById("buyBtn").addEventListener("click", handleBuy);
 document.getElementById("backBtn").addEventListener("click", goBack);
+// 상품 사진 넘겨 보기 (등록할 때 올린 사진 목록 사용)
+(function () {
+  const box = document.querySelector(".product-detail-image");
+  const mainImage = document.getElementById("productMainImage");
+  const imageCount = document.getElementById("imageCount");
+  const prevButton = document.querySelector(".image-prev");
+  const nextButton = document.querySelector(".image-next");
+  if (!box || !mainImage || !prevButton || !nextButton) return;
+
+  let names = [];
+  try {
+    names = JSON.parse(box.dataset.images || "[]");
+  } catch (e) {
+    names = [];
+  }
+  const images = names.map((name) => (box.dataset.base || "") + name);
+  if (images.length <= 1) return; // 한 장이면 버튼과 숫자는 템플릿에서 숨김
+
+  let currentIndex = 0;
+  function show() {
+    mainImage.src = images[currentIndex];
+    if (imageCount) imageCount.textContent = `${currentIndex + 1}/${images.length}`;
+  }
+
+  prevButton.addEventListener("click", () => {
+    currentIndex = (currentIndex - 1 + images.length) % images.length;
+    show();
+  });
+  nextButton.addEventListener("click", () => {
+    currentIndex = (currentIndex + 1) % images.length;
+    show();
+  });
+})();

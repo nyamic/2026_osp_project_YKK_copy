@@ -23,6 +23,7 @@
             name="productImage"
             accept="image/*"
             data-label="상품 이미지"
+            multiple
             required
           >
           <img
@@ -30,6 +31,15 @@
             class="image-upload__preview"
             alt="상품 이미지 미리보기"
           >
+
+          <!-- 여러 장 선택 시: 몇 번째 사진인지, 이전/다음 -->
+          <div class="image-count" hidden>
+            <span id="product-image-count">0 / 0</span>
+          </div>
+          <div class="image-navigation" hidden>
+            <button type="button" id="product-image-prev" aria-label="이전 사진">&#10094;</button>
+            <button type="button" id="product-image-next" aria-label="다음 사진">&#10095;</button>
+          </div>
         </div>
       </div>
 

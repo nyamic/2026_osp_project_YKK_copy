@@ -104,13 +104,17 @@ def view_item_detail(name):
     if DB is None:
         data = {"seller_id": "test", "address": "서울특별시 서대문구 이화여대길 52",
                 "price": 5000, "status": "새 상품", "img_path": "product1.jpg"}
-        return render_template("product_detail.html", name=name, data=data, img_path="product1.jpg", logged_in=logged_in, sold=True)
+        return render_template("product_detail.html", name=name, data=data, img_path="product1.jpg",
+                               images=["product1.jpg"], logged_in=logged_in, sold=True)
 
     data = DB.get_item_byname(str(name))
     if data is None:
         abort(404)
     img_path = data.get("img_path")
-    return render_template("product_detail.html", name=name, data=data, img_path=img_path, logged_in=logged_in, sold=bool(data.get("sold")))
+    # 예전 상품은 img_path 한 장만 있으므로 그것을 목록으로 사용
+    images = [i for i in (data.get("images") or []) if i] or ([img_path] if img_path else [])
+    return render_template("product_detail.html", name=name, data=data, img_path=img_path,
+                           images=images, logged_in=logged_in, sold=bool(data.get("sold")))
 
 @app.route("/submit_item_post", methods=["POST"])
 def regist_product():
@@ -120,7 +124,8 @@ def regist_product():
         if user_id is None:
             return LOGIN_REQUIRED_MESSAGE, 401
         data = request.form
-        image_file = request.files.get("productImage")
+        # 사진은 여러 장 올릴 수 있음 (첫 장이 대표 사진)
+        image_files = [f for f in request.files.getlist("productImage") if f and f.filename]
 
         # 필수 항목 검사
         required_fields = [
@@ -142,14 +147,14 @@ def regist_product():
                 """
 
         # 이미지 검사
-        if not image_file or not image_file.filename:
+        if not image_files:
             return """
             <script>
                 alert("상품 이미지를 등록해주세요.");
                 history.back();
             </script>
             """
-        if not allowed_file(image_file.filename):
+        if not all(allowed_file(f.filename) for f in image_files):
             return """
             <script>
                 alert("지원하지 않는 이미지 형식입니다.\\nPNG, JPG, JPEG, GIF, WEBP 파일만 업로드할 수 있습니다.");
@@ -171,7 +176,7 @@ def regist_product():
             """
 
         # 이미지 저장 (같은 이름 파일 덮어쓰기 방지)
-        img_name = save_image(image_file)
+        img_names = [save_image(f) for f in image_files]
 
         item_data = {
             "seller_id": user_id,
@@ -182,7 +187,7 @@ def regist_product():
             "description": data["productDescription"]
         }
         # DB 등록
-        DB.insert_item(data["productName"], item_data, img_name)
+        DB.insert_item(data["productName"], item_data, img_names)
 
         return redirect(url_for("product_list"))
 
