@@ -199,3 +199,19 @@ class DBhandler:
 
         return giveaways
 
+def get_free(self, key):
+        item = self.db.child("free").child(key).get().val()
+        if not isinstance(item, dict):
+            return None
+        return {
+            "key": key,
+            "writer_id": item.get("writer_id", ""),
+            "product_name": item.get("product_name", ""),
+            "product_status": item.get("product_status", ""),
+            "sharing_location": item.get("sharing_location", ""),
+            "sharing_date": item.get("sharing_date", ""),
+            "sharing_time": item.get("sharing_time", ""),
+            "product_quantity": int(item.get("product_quantity", 0) or 0),
+            "product_description": item.get("product_description", ""),
+            "img_path": item.get("img_path") or "",
+        }

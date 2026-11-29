@@ -3,7 +3,7 @@
 {% block section %}
 
 <link rel="stylesheet" href="{{ url_for('static', filename='css/free-detail.css') }}">
-<script src="{{ url_for('static', filename='main.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/free_detail.js') }}" defer></script>
 
 {% include 'common/header.html' %}
 
@@ -11,10 +11,12 @@
   <section class="product-detail-container">
 
     <!-- 상품 이미지 영역 -->
-    <div class="product-detail-image">
+    <div class="product-detail-image"
+         data-base="{{ url_for('static', filename='images/') }}"
+         data-images='{{ [free.img_path or "dee-1lbmrKTx8gQ-unsplash.jpg"] | tojson }}'>
 
       <div class="product-image">
-        <img id="productMainImage" src="{{ url_for('static', filename='images/dee-1lbmrKTx8gQ-unsplash.jpg') }}" alt="소프트 파스텔 형광펜 4색 세트">
+        <img id="productMainImage" src="{{ url_for('static', filename='images/' ~ (free.img_path or 'dee-1lbmrKTx8gQ-unsplash.jpg')) }}" alt="{{ free.product_name }}">
       </div>
 
       <!-- 이미지 이동 버튼 -->
@@ -36,7 +38,7 @@
       <!-- 상품명 -->
       <div class="product-detail-header">
         <h1 class="product-title">
-          소프트 파스텔 형광펜 4색 세트
+          {{ free.product_name }}
         </h1>
       </div>
 
@@ -45,17 +47,17 @@
 
         <div class="seller-item">
           <span class="seller-label">판매자</span>
-          <span class="seller-name">@ykk_osp</span>
+          <span class="seller-name">@{{ free.writer_id }}</span>
         </div>
 
         <div class="seller-item">
           <span class="seller-label">장소/시간</span>
-          <span class="seller-address">포스코관 / 11.17(화) 12:00</span>
+          <span class="seller-address">{{ free.sharing_location }} / {{ free.sharing_date }} {{ free.sharing_time }}</span>
         </div>
 
         <div class="seller-item">
           <span class="seller-label">상태</span>
-          <span class="seller-condition">상</span>
+          <span class="seller-condition">{{ free.product_status }}</span>
         </div>
 
       </div>
@@ -63,8 +65,7 @@
       <!-- 상품 설명 -->
       <div class="product-description-section">
         <p class="product-description">
-          구매한지 얼마 안 됐는데, 잘 사용하지 않아서 나눔합니다.
-          거의 새거나 다름 없는 상태입니다.
+          {% if free.product_description %}{{ free.product_description }}{% else %}상품 설명이 아직 등록되지 않았습니다.{% endif %}
         </p>
       </div>
 
