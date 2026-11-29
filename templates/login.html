@@ -6,7 +6,7 @@
 <main class="auth-page">
   <!-- 로고 -->
   <div class="auth-logo">
-    <a {# 홈화면 임시 주석처리 href="{{ url_for('main_page') }}" #}>
+    <a href="{{ url_for('main_page') }}">
       <img src="{{ url_for('static', filename='images/logo.png') }}" alt="EWHA MARKET 로고">
     </a>
   </div>
@@ -19,7 +19,10 @@
 
   <!-- 로그인 폼 -->
   <section class="auth-container login-container">
-    <form class="auth-form" action="/login" method="POST">
+    <form class="auth-form" action="{{ url_for('login') }}" method="POST">
+      {% if redirect_to %}
+      <input type="hidden" name="redirect" value="{{ redirect_to }}">
+      {% endif %}
       <div class="auth-input-list">
         <div class="auth-input-group">
           <label for="login-id" class="auth-label">아이디</label>
@@ -28,19 +31,28 @@
             id="login-id"
             name="id"
             class="auth-input"
+            value="{{ login_id or '' }}"
+            autocomplete="username"
             required
+            {% if not login_id %}autofocus{% endif %}
           >
         </div>
 
         <div class="auth-input-group">
           <label for="login-password" class="auth-label">비밀번호</label>
-          <input
-            type="password"
-            id="login-password"
-            name="pw"
-            class="auth-input"
-            required
-          >
+          <div class="auth-password-input">
+            <input
+              type="password"
+              id="login-password"
+              name="pw"
+              class="auth-input"
+              autocomplete="current-password"
+              required
+              {% if login_id %}autofocus{% endif %}
+            >
+            {% include 'common/password_toggle.html' %}
+          </div>
+          <p class="auth-message auth-message--error" id="login-message" aria-live="polite">{{ error or '' }}</p>
         </div>
 
       </div>
@@ -63,5 +75,11 @@
 </main>
 
 {% include 'common/footer.html' %}
+<script src="{{ url_for('static', filename='js/password_toggle.js') }}"></script>
+<script>
+  document.querySelector(".auth-form").addEventListener("reset", () => {
+    document.getElementById("login-message").textContent = "";
+  });
+</script>
 
 {% endblock section %}
