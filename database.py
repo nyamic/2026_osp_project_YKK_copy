@@ -157,18 +157,18 @@ class DBhandler:
         return result.val()
 
     def get_heart_counts(self):
-        result = self.db.child("heart").get()
+        """상품별 좋아요 수: {상품이름: 개수}
+        heart/{사용자}/{상품이름}/liked 구조를 dict로 한 번에 읽어서 센다.
+        (pyrebase의 Pyre 객체에는 each()가 없어서, 예전 코드는 좋아요 기록이
+        하나라도 생기면 AttributeError로 상품 목록이 500 오류가 났음)"""
+        hearts = self.db.child("heart").get().val() or {}
         counts = {}
 
-        if result.val() is None:
-            return counts
-
-        for user in result.each() or []:
-            for product in user.each() or []:
-                product_data = product.val() or {}
-
-                if product_data.get("liked", False):
-                    name = product.key()
+        for user_hearts in hearts.values():
+            if not isinstance(user_hearts, dict):
+                continue
+            for name, info in user_hearts.items():
+                if isinstance(info, dict) and info.get("liked") is True:
                     counts[name] = counts.get(name, 0) + 1
 
         return counts
