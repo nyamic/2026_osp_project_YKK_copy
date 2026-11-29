@@ -459,18 +459,22 @@ def review_detail(review_key):
     review = DB.get_review_bykey(review_key)
     if review is None:
         return "존재하지 않는 리뷰입니다.", 404
+    user_id = session.get("id")
     return render_template("review_detail.html", review=review,
+                           helped=bool(user_id) and user_id in review["helpful_users"],
                            date_text=make_date_text(review["created_at"]))
 @app.route("/reviews/<review_key>/helpful", methods=["POST"])
 def review_helpful(review_key):
     if DB is None:
         return jsonify({"error": "DB not connected"}), 503
-    data = request.get_json(silent=True) or {}
-    delta = 1 if data.get("action") == "add" else -1
-    count = DB.update_helpful(review_key, delta)
-    if count is None:
+    user_id = session.get("id")
+    if user_id is None:
+        return jsonify({"error": "Login required"}), 401
+    result = DB.toggle_helpful(review_key, user_id)
+    if result is None:
         return jsonify({"error": "not found"}), 404
-    return jsonify({"helpful_count": count})
+    count, helped = result
+    return jsonify({"helpful_count": count, "helped": helped})
 
 @app.route("/reviews/register")
 def review_register():

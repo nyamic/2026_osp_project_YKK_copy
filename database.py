@@ -186,17 +186,32 @@ class DBhandler:
             "img_path": review.get("img_path") or "",
             "created_at": review.get("created_at", ""),
             "helpful_count": int(review.get("helpful_count", 0) or 0),
-            "writer_id": review.get("writerId", "") 
-        } 
-      
-    def update_helpful(self, review_key, delta):
-        review = self.db.child("review").child(review_key).get().val()
+            "writer_id": review.get("writerId", ""),
+            "helpful_users": list((review.get("helpful_users") or {}).keys()),
+        }
+
+    def toggle_helpful(self, review_key, user_id):
+        """사용자별로 '도움이 돼요'를 한 번만 반영한다. 다시 누르면 취소.
+        반환값: (새 개수, 지금 누른 상태인지) / 리뷰가 없으면 None"""
+        ref = self.db.child("review").child(review_key)
+        review = ref.get().val()
         if not isinstance(review, dict):
             return None
-        count = int(review.get("helpful_count", 0) or 0) + delta
-        count = max(0, count)
+        users = review.get("helpful_users") or {}
+        count = int(review.get("helpful_count", 0) or 0)
+        user_id = str(user_id)
+
+        if user_id in users:
+            helped = False
+            count = max(0, count - 1)
+            self.db.child("review").child(review_key).child("helpful_users").child(user_id).remove()
+        else:
+            helped = True
+            count += 1
+            self.db.child("review").child(review_key).child("helpful_users").child(user_id).set(True)
+
         self.db.child("review").child(review_key).update({"helpful_count": count})
-        return count
+        return count, helped
     
     def insert_review(self, data, img_path):
         review_info = {

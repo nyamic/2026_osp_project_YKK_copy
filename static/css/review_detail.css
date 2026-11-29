@@ -473,3 +473,9 @@ font-size: 16px;
     gap: 8px;
   }
 }
+/* 내가 '도움이 돼요'를 누른 상태 */
+.review-detail-page .btn--helpful.is-active .helpful-count {
+  background-color: var(--review-coral);
+  border-color: var(--review-coral);
+  color: #fff;
+}

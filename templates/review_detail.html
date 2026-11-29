@@ -113,7 +113,8 @@
           뒤로가기
         </button>
 
-        <button type="button" class="btn btn--helpful" id="helpfulButton"
+        <button type="button" class="btn btn--helpful{% if helped %} is-active{% endif %}" id="helpfulButton"
+                aria-pressed="{{ 'true' if helped else 'false' }}"
                 data-url="{{ url_for('review_helpful', review_key=review.key) }}"
                 data-key="{{ review.key }}">
           <span class="helpful-text">도움이 돼요</span>
