@@ -1,4 +1,5 @@
 @import url("https://fonts.googleapis.com/css2?family=Sunflower:wght@300&display=swap");
+@import url("jeju-gothic.css");
 
 /* 전체 기본 설정 */
 * {
@@ -148,7 +149,8 @@ input {
     display: grid;
     grid-template-columns: 103px 1fr;
     align-items: center;
-    gap: 18px;
+    column-gap: 18px;
+    row-gap: 4px;
 }
 
 .auth-label {
@@ -168,6 +170,62 @@ input {
     padding: 0 15px;
     font-size: 18px;
     outline: none;
+}
+
+/* 비밀번호 보기 버튼 */
+.auth-password-input {
+    width: 100%;
+    position: relative;
+}
+
+.auth-password-input .auth-input {
+    padding-right: 44px;
+}
+
+.auth-password-toggle {
+    position: absolute;
+    top: 50%;
+    right: 10px;
+    transform: translateY(-50%);
+
+    width: 28px;
+    height: 28px;
+
+    display: grid;
+    place-items: center;
+
+    border: none;
+    background: none;
+    color: #A59C9A;
+
+    cursor: pointer;
+}
+
+.auth-password-toggle:hover,
+.auth-password-toggle[aria-pressed="true"] {
+    color: #38251F;
+}
+
+.auth-password-toggle[aria-pressed="true"] .auth-password-toggle-slash {
+    display: none;
+}
+
+/* 입력 안내 문구 */
+.auth-message {
+    grid-column: 2;
+
+    height: 14px;
+    padding-left: 4px;
+
+    font-family: "Jeju Gothic", "Malgun Gothic", sans-serif;
+    font-weight: 400;
+    font-size: 11px;
+    line-height: 14px;
+    opacity: 0.8;
+}
+
+.auth-message--error {
+    color: #FF514F;
 }
 
 .auth-button-group {

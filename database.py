@@ -28,20 +28,30 @@ class DBhandler:
         if users.val() is None:
             return True
         for res in users.each():
-            if res.val()['id'] == id_string:
+            if (res.val() or {}).get('id') == id_string:
                 return False
         return True
 
     def insert_user(self, data, pw):
-        if not self.user_duplicate_check(str(data['id'])):
+        user_id = str(data['id']).strip()
+        if not self.user_duplicate_check(user_id):
             return False
         user_info = {
-            "id": data['id'],
+            "id": user_id,
             "pw": hashlib.sha256(pw.encode('utf-8')).hexdigest(),
-            "nickname": data['nickname']
+            "email": data['email'].strip(),
+            "phone": data['phone'].strip()
         }
         self.db.child("user").push(user_info)
         return True
+
+    def find_user(self, id_string, pw):
+        pw_hash = hashlib.sha256(pw.encode('utf-8')).hexdigest()
+        users = self.db.child("user").get().val() or {}
+        for user in users.values():
+            if isinstance(user, dict) and user.get('id') == id_string and user.get('pw') == pw_hash:
+                return True
+        return False
 
     def get_reviews(self):
         records = self.db.child("review").get().val() or {}
