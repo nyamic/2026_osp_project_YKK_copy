@@ -369,3 +369,8 @@
 .product-list-page .product-pagination .pagination-button:disabled {
   opacity: 0.45;
 }
+
+/* 이미지 링크가 칸 전체를 채워야 사진이 잘리지 않고 비율대로 들어감 */
+.product-list-page .product-image > .product-link {
+  height: 100%;
+}
