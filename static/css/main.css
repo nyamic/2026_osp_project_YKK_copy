@@ -1,0 +1,32 @@
+@import url("https://fonts.googleapis.com/css2?family=Sunflower:wght@300;500&display=swap");
+
+/* 상품 더보기 버튼 */
+.main-page .main-product-more {
+  display: flex;
+  justify-content: center;
+  margin-top: 40px;
+}
+
+.main-page .main-product-more-link {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+
+  color: #6b5a53;
+  font-family: "Sunflower", "Malgun Gothic", sans-serif;
+  font-size: 15px;
+  font-weight: 300;
+  text-decoration: none;
+  transition: transform 0.2s ease;
+}
+
+.main-page .main-product-more-icon {
+  font-size: 18px;
+  line-height: 1;
+}
+
+.main-page .main-product-more-link:hover {
+  font-weight: 500;
+  transform: translateY(3px);
+}

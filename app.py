@@ -1,4 +1,8 @@
-from flask import Flask, jsonify, render_template, request, session, abort
+import os
+import json
+import re
+from flask import Flask, jsonify, render_template, request, session, abort, redirect, url_for
+from flask import Flask, jsonify, render_template, request, session, abort, redirect, url_for
 from database import DBhandler
 from requests.exceptions import RequestException
 from datetime import datetime
@@ -7,6 +11,7 @@ import os
 import uuid
 
 app = Flask(__name__)
+app.secret_key = os.environ.get("SECRET_KEY", "dev-secret-key")
 
 try:
     DB = DBhandler()
@@ -17,6 +22,17 @@ DB_DISABLED_MESSAGE = """
     <script>
         alert("DB가 연결되지 않아 사용할 수 없는 기능입니다.");
         history.back();
+    </script>
+"""
+LOGIN_REQUIRED_MESSAGE = """
+    <script>
+        if (confirm("로그인이 필요한 기능입니다.\\n로그인 페이지로 이동할까요?")) {
+            location.href = "/login";
+        } else if (history.length > 1) {
+            history.back();
+        } else {
+            location.href = "/";
+        }
     </script>
 """
 
@@ -76,47 +92,185 @@ def reg_item_submit():
     return "Input name:" + name + " input status:" + status
 
 @app.route("/submit_item_post", methods=["POST"])
-def reg_item_submit_post():
+def regist_product():
         if DB is None:
             return DB_DISABLED_MESSAGE
-        image_file=request.files["picture"]
-        if image_file and image_file.filename:
-            if not allowed_file(image_file.filename):
-                return """
-    <script>
-        alert("지원하지 않는 이미지 형식입니다.\\nPNG, JPG, JPEG, GIF, WEBP 파일만 업로드할 수 있습니다.");
-        history.back();
-    </script>
-    """
-        image_file.save("static/images/{}".format(image_file.filename))
-        data=request.form
-        DB.insert_item(data["product_name"], data, image_file.filename)
-        return render_template("result.html", data=data,
-                               img_path="static/images/{}".format(image_file.filename))
+        data = request.form
+        image_file = request.files.get("productImage")
 
-@app.route("/login")
+        # 필수 항목 검사
+        required_fields = [
+            "writerId",
+            "productName",
+            "productPrice",
+            "category",
+            "productStatus",
+            "address",
+            "productDescription"
+        ]
+
+        for field in required_fields:
+            if not data.get(field):
+                return """
+                <script>
+                    alert("모든 항목을 입력해주세요.");
+                    history.back();
+                </script>
+                """
+
+        # 이미지 검사
+        if not image_file or not image_file.filename:
+            return """
+            <script>
+                alert("상품 이미지를 등록해주세요.");
+                history.back();
+            </script>
+            """
+        if not allowed_file(image_file.filename):
+            return """
+            <script>
+                alert("지원하지 않는 이미지 형식입니다.\\nPNG, JPG, JPEG, GIF, WEBP 파일만 업로드할 수 있습니다.");
+                history.back();
+            </script>
+            """
+
+        # 가격 검사
+        try:
+            price = int(data["productPrice"])
+            if price < 0:
+                raise ValueError
+        except ValueError:
+            return """
+            <script>
+                alert("올바른 가격을 입력해주세요.");
+                history.back();
+            </script>
+            """
+
+        # 이미지 저장
+        img_name = image_file.filename
+        image_file.save("static/images/{}".format(img_name))
+
+        item_data = {
+            "seller_id": data["writerId"],
+            "price": price,
+            "address": data["address"],
+            "status": data["productStatus"],
+            "category": data["category"],
+            "description": data["productDescription"]
+        }
+        # DB 등록
+        DB.insert_item(data["productName"], item_data, img_name)
+
+        return redirect(url_for("product_list"))
+
+def safe_redirect_target(target):
+    if target and target.startswith("/") and not target.startswith("//") and "\\" not in target:
+        return target
+    return url_for("main_page")
+
+@app.route("/login", methods=["GET", "POST"])
 def login():
-    return render_template("login.html")
+    redirect_to = request.values.get("redirect", "")
+    if request.method == "GET":
+        if session.get("id"):
+            return redirect(safe_redirect_target(redirect_to))
+        return render_template("login.html", redirect_to=redirect_to)
+
+    if DB is None:
+        return DB_DISABLED_MESSAGE
+
+    user_id = request.form.get("id", "").strip()
+    pw = request.form.get("pw", "")
+
+    def login_failed(message, status):
+        return render_template("login.html", error=message, login_id=user_id,
+                               redirect_to=redirect_to), status
+
+    if not user_id or not pw:
+        return login_failed("아이디와 비밀번호를 입력해 주세요.", 400)
+    try:
+        found = DB.find_user(user_id, pw)
+    except RequestException:
+        app.logger.exception("로그인 조회 실패")
+        return login_failed("로그인 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.", 503)
+    if not found:
+        return login_failed("아이디 또는 비밀번호가 올바르지 않습니다.", 401)
+
+    session.clear()
+    session["id"] = user_id
+    return redirect(safe_redirect_target(redirect_to))
+
+@app.route("/logout")
+def logout():
+    session.clear()
+    return redirect(url_for("main_page"))
 
 @app.route("/signup")
 def signup():
     return render_template("signup.html")
 
+def alert_back(message):
+    return f"<script>alert({json.dumps(message, ensure_ascii=False)}); history.back();</script>"
+
+ID_PATTERN = r"[a-z0-9]{4,20}"
+
+def is_sequential(text):
+    codes = [ord(c) for c in text.lower()]
+    step = codes[1] - codes[0]
+    return abs(step) == 1 and all(b - a == step for a, b in zip(codes, codes[1:]))
+
+def password_problem(pw, user_id):
+    if len(pw) < 8:
+        return "비밀번호는 8자 이상으로 입력해 주세요."
+    if re.fullmatch(r"(.{1,4})\1+", pw):
+        return "같은 문자나 패턴만 반복된 비밀번호는 사용할 수 없습니다."
+    if is_sequential(pw):
+        return "연속된 문자로만 된 비밀번호는 사용할 수 없습니다."
+    kinds = sum(bool(re.search(p, pw)) for p in (r"[A-Za-z]", r"[0-9]", r"[^A-Za-z0-9]"))
+    if kinds < 2:
+        return "영문, 숫자, 특수문자 중 2가지 이상을 함께 사용해 주세요."
+    if len(user_id) >= 3 and user_id.lower() in pw.lower():
+        return "비밀번호에 아이디를 포함할 수 없습니다."
+    return None
+
+@app.route("/check_id")
+def check_id():
+    if DB is None:
+        return jsonify({"error": "DB unavailable"}), 503
+    user_id = request.args.get("id", "").strip()
+    if not re.fullmatch(ID_PATTERN, user_id):
+        return jsonify({"error": "Invalid ID format"}), 400
+    return jsonify({"available": DB.user_duplicate_check(user_id)})
+
 @app.route("/signup_post", methods=['POST'])
 def register_user():
     if DB is None:
         return DB_DISABLED_MESSAGE
-    data=request.form
-    pw=request.form['pw']
-    if DB.insert_user(data,pw):
-        return render_template("login.html")
-    else:
-        return render_template("signup.html", error="User ID already exists!")
+    data = request.form
+    if not all(data.get(key, "").strip() for key in ("id", "pw", "email", "phone")):
+        return alert_back("모든 항목을 입력해 주세요.")
+    if not re.fullmatch(ID_PATTERN, data["id"].strip()):
+        return alert_back("아이디는 영문 소문자와 숫자 4~20자로 입력해 주세요.")
+    problem = password_problem(data["pw"], data["id"].strip())
+    if problem:
+        return alert_back(problem)
+    if data["pw"] != data.get("password_confirm"):
+        return alert_back("비밀번호가 일치하지 않습니다.")
+    if not re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", data["email"].strip()):
+        return alert_back("올바른 이메일 주소를 입력해 주세요.")
+    if not re.fullmatch(r"\d{2,3}-\d{3,4}-\d{4}", data["phone"].strip()):
+        return alert_back("올바른 전화번호를 입력해 주세요.")
+    if not DB.insert_user(data, data["pw"]):
+        return alert_back("이미 사용 중인 아이디입니다.")
+    return (
+        '<script>alert("회원가입이 완료되었습니다. 로그인해 주세요."); '
+        f'location.href = "{url_for("login")}";</script>'
+    )
 
-# TODO: 홈 화면은 이번 제출물에서 제외 - 임시 주석처리
-# @app.route("/main")
-# def main_page():
-#     return render_template("main.html")
+@app.route("/main")
+def main_page():
+    return render_template("main.html")
 
 @app.route("/products")
 def product_list():
@@ -128,12 +282,80 @@ def product_list():
     else:
         try:
             products = DB.get_products()
+            heart_counts = DB.get_heart_counts()
+
+            for product in products:
+                product["like_count"] = heart_counts.get(product["name"], 0)
+            
+            # 필터링
+            category = request.args.get("category", "all")
+            min_price = request.args.get("min_price", "0")
+            max_price = request.args.get("max_price", "")
+            conditions = request.args.getlist("condition")
+            locations = request.args.getlist("location")
+
+            if "condition" not in request.args:
+                conditions = ["new", "like-new", "used"]
+            if "location" not in request.args:
+                locations = ["ecc", "학관", "아산공학관"]
+            if "__none__" in conditions:
+                conditions = []
+            if "__none__" in locations:
+                locations = []
+            min_price = int(min_price or 0)
+            max_price = int(max_price) if max_price else None
+
+            filtered_products = []
+
+            for product in products:
+                if category != "all" and product["category"] != category:
+                    continue
+                price = product["price"]
+                if price < min_price:
+                    continue
+                if max_price is not None and price > max_price:
+                    continue
+                if product["status"] not in conditions:
+                    continue
+                address = product["address"].lower()
+                if not any(
+                    location.lower() in address
+                    for location in locations
+                ):
+                    continue
+                filtered_products.append(product)
+
+            # 정렬
+            sort_type = request.args.get("sort", "default")
+
+            if sort_type == "wishlist":
+                filtered_products.sort(
+                    key=lambda product: product["like_count"],
+                    reverse=True
+                )
+            elif sort_type == "latest":
+                filtered_products.sort(
+                    key=lambda product: product["created_at"],
+                    reverse=True
+                )
+            elif sort_type == "price-low":
+                filtered_products.sort(
+                    key=lambda product: product["price"]
+                )
+            elif sort_type == "price-high":
+                filtered_products.sort(
+                    key=lambda product: product["price"],
+                    reverse=True
+                )
+
+            products = filtered_products    
         except RequestException:
             app.logger.exception("상품 목록 조회 실패")
             list_error = (
                 "상품 목록을 불러오지 못했습니다. "
                 "잠시 후 다시 시도해 주세요."
             )
+            products = []
 
     # 한 페이지에 상품 6개 표시
     per_page = 6
@@ -291,20 +513,59 @@ def regist_review():
     </script>
     """
 
-
 @app.route("/item_like/<name>", methods=["GET", "POST"])
 def item_like(name):
+    if DB is None:
+        return jsonify({"error": "DB unavailable"}), 503
     user_id = session.get("id")
     if user_id is None:
         return jsonify({"error": "Login required"}), 401
     if request.method == "GET":
-        return jsonify({"liked": DB.get_heart(user_id, name)})  
-    data = request.get_json()
+        liked = DB.get_heart(user_id, name)
+        return jsonify({"liked": liked})
+    data = request.get_json(silent=True) or {}
+    if not isinstance(data.get("liked"), bool):
+        return jsonify({"error": "Invalid request"}), 400
     saved = DB.set_heart(user_id, name, data["liked"])
     return jsonify({"liked": saved})
+
 @app.route("/wishlist")
 def wishlist():
-    return render_template("wishlist.html")
+    user_id = session.get("id")
+    if user_id is None:
+        return LOGIN_REQUIRED_MESSAGE, 401
+    wishlist_items = []
+    list_error = None
+
+    if DB is None:
+        list_error = "DB 설정이 없어 상품 목록을 불러올 수 없습니다."
+    else:
+        try:
+            wishlist_items = DB.get_wishlist_items(user_id)
+        except RequestException:
+            app.logger.exception("위시리스트 조회 실패")
+            list_error = (
+                "상품 목록을 불러오지 못했습니다. "
+                "잠시 후 다시 시도해 주세요."
+            )
+
+    # 한 페이지에 상품 6개 표시
+    per_page = 6
+    total_pages = (len(wishlist_items) + per_page - 1) // per_page
+
+    # 잘못된 페이지 번호는 유효한 범위로 조정
+    page = request.args.get("page", default=1, type=int)
+    page = min(max(page, 1), max(total_pages, 1))
+
+    start = (page - 1) * per_page
+
+    return render_template(
+        "wishlist.html",
+        wishlist_items=wishlist_items[start:start + per_page],
+        page=page,
+        total_pages=total_pages,
+        list_error=list_error,
+    ), (503 if list_error else 200)
 
 @app.route("/giveaways")
 def giveaway_home():
@@ -434,6 +695,18 @@ def free_submit_post():
         location.href = "/giveaways";
     </script>
     """
+@app.route("/giveaways/detail")
+def giveaway_detail():
+    free_key = request.args.get("free_key")
+
+    if not free_key or DB is None:
+        return redirect(url_for("giveaway_home"))
+
+    free = DB.get_free(free_key)
+    if free is None:
+        return redirect(url_for("giveaway_home"))
+
+    return render_template("free_detail.html", free=free)
 
 @app.route("/buy_item/<name>", methods=["POST"])
 def buy_item(name):
