@@ -430,6 +430,7 @@
   pointer-events: none;
 }
 
+.product-list-page .product-card--sold .product-name,
 .product-list-page .product-card--sold .product-price {
   color: #a59c9a;
 }
