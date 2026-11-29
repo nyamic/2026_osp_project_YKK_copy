@@ -405,3 +405,31 @@
 .product-list-page .product-card .product-link:focus-visible {
   outline: none;
 }
+
+/* 판매 완료 상품 */
+.product-list-page .product-card--sold .product-image img {
+  opacity: 0.45;
+}
+
+.product-list-page .sold-badge {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 1;
+  transform: translate(-50%, -50%);
+  padding: 6px 16px;
+  border-radius: 20px;
+  background-color: var(--product-text);
+  color: var(--product-white);
+  font-size: 15px;
+  pointer-events: none;
+}
+
+.product-list-page .product-card--sold .product-price {
+  color: #a59c9a;
+}
+
+/* 판매완료 표시 기준 위치 (홈 화면은 like.css를 쓰지 않으므로 여기서 지정) */
+.product-list-page .product-image {
+  position: relative;
+}

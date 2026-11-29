@@ -106,7 +106,8 @@ class DBhandler:
                 "status": item.get("status", ""),
                 "address": item.get("address", ""),
                 "category": item.get("category", ""),
-                "created_at": int(item.get("created_at", 0) or 0)
+                "created_at": int(item.get("created_at", 0) or 0),
+                "sold": bool(item.get("sold"))
             })
 
         return products
@@ -135,6 +136,7 @@ class DBhandler:
                 "name": name,
                 "price": int(item.get("price", 0) or 0),
                 "img_path": item.get("img_path") or "",
+                "sold": bool(item.get("sold")),
             })
 
         return products

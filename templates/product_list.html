@@ -96,9 +96,10 @@
         {% else %}
         <div class="product-list">
           {% for product in products %}
-          <div class="product-card">
+          <div class="product-card{% if product.sold %} product-card--sold{% endif %}">
             <div class="product-image">
               <a href="{{ url_for('view_item_detail', name=product.key) }}" class="product-link">
+                {% if product.sold %}<span class="sold-badge">판매완료</span>{% endif %}
                 {% if product.img_path %}
                 <img
                   src="{{ url_for('static', filename='images/' ~ product.img_path) }}"
