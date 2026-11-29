@@ -63,8 +63,24 @@ def make_date_text(created_at):
     return f"{d.year}.{d.month:02d}.{d.day:02d} · {ago}"
 
 @app.route('/')
-def hello():
-    return render_template('main.html')
+@app.route("/main")
+def main_page():
+    products = []
+    list_error = None
+
+    if DB is None:
+        list_error = "DB 설정이 없어 상품 목록을 불러올 수 없습니다."
+    else:
+        try:
+            products = DB.get_products()
+        except RequestException:
+            app.logger.exception("홈 상품 목록 조회 실패")
+            list_error = "상품 목록을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요."
+
+    # 판매 중인 상품을 먼저, 그 안에서 최신 등록순으로 6개
+    products.sort(key=lambda p: (not p.get("sold"), p.get("created_at", 0)), reverse=True)
+
+    return render_template("main.html", products=products[:6], list_error=list_error)
     
 @app.route("/view_detail/<name>")
 def view_item_detail(name):
@@ -267,10 +283,6 @@ def register_user():
         '<script>alert("회원가입이 완료되었습니다. 로그인해 주세요."); '
         f'location.href = "{url_for("login")}";</script>'
     )
-
-@app.route("/main")
-def main_page():
-    return render_template("main.html")
 
 @app.route("/products")
 def product_list():
