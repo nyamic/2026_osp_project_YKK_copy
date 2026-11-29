@@ -30,19 +30,19 @@
 
 /* 목록 전체 영역 */
 .review-list-page .review-list-section {
-  padding: 150px 40px 112px;
+  padding: 104px 24px 72px;
 }
 
 .review-list-page .review-list-container {
   width: 100%;
-  max-width: 1336px;
+  max-width: 800px; /* 상품·무료나눔 목록과 같은 폭 */
   margin: 0 auto;
 }
 
-/* PC: 리뷰 3열 */
+/* PC: 리뷰 2열 (가로형 카드라 800px 폭에서는 2열이 적당) */
 .review-list-page .review-list {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   column-gap: 40px;
   row-gap: 44px;
 }
@@ -139,7 +139,7 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  margin: 64px 0 0;
+  margin: 52px 0 0; /* 상품 목록과 같은 간격 */
   padding: 4px;
   overflow: visible;
   background-color: var(--review-bg);
@@ -172,20 +172,29 @@
   color: var(--review-white);
 }
 
-/* 리뷰 정렬 */
-.review-sort {
-    display: flex;
-    justify-content: flex-end;
-    margin-bottom: 20px;
+/* 리뷰 정렬: 상품 목록의 필터 툴바와 같은 위치·모양 */
+.review-list-page .review-sort {
+  margin-bottom: 32px;
+  font-size: 15px;
 }
 
-.review-sort select {
-    padding: 8px 12px;
-    border: 1px solid #ddd;
-    border-radius: 6px;
-    background-color: white;
-    font-family: inherit;
-    cursor: pointer;
+.review-list-page .filter-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.review-list-page .filter-select {
+  min-width: 145px;
+  min-height: 42px;
+  padding: 0 16px;
+  border: 1px solid #e3d8bd;
+  border-radius: 8px;
+  background-color: #fff;
+  color: var(--review-text);
+  font: inherit;
+  cursor: pointer;
 }
 
 /* 키보드 선택 표시 */
@@ -204,18 +213,6 @@
 
   .review-list-page .review-pagination button:not(.pagination-active):hover {
     background-color: var(--review-yellow);
-  }
-}
-
-/* 태블릿: 리뷰 2열 */
-@media (max-width: 1199px) {
-  .review-list-page .review-list-section {
-    padding: 80px 32px;
-  }
-
-  .review-list-page .review-list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 32px;
   }
 }
 

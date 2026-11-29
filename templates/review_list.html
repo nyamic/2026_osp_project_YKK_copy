@@ -30,10 +30,10 @@
 
       {% else %}
 
-      <!-- 리뷰 정렬 -->
+      <!-- 리뷰 정렬 (상품 목록 필터 툴바와 같은 위치·모양) -->
       <div class="review-sort">
-        <form action="{{ url_for('review_list') }}" method="get">
-          <select name="sort" onchange="this.form.submit()">
+        <form action="{{ url_for('review_list') }}" method="get" class="filter-toolbar">
+          <select name="sort" class="filter-select" aria-label="리뷰 정렬" onchange="this.form.submit()">
             <option value="latest" {% if sort == 'latest' %}selected{% endif %}>
                 최신순
             </option>
