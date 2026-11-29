@@ -3,12 +3,14 @@
 {% block section %}
 
 <link rel="stylesheet" href="{{ url_for('static', filename='css/free_register.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/form_validation.css') }}">
 
 {% include 'common/header.html' %}
 
 <main class="page-background free-register-page">
   <section class="free-register-container">
     <form
+      data-validate
       class="free-register-form"
       action="/submit_free_post"
       method="POST"
@@ -17,7 +19,7 @@
 
       <!-- 물품 이미지 -->
       <div class="free-image-section">
-        <div class="image-upload">
+        <div class="image-upload" data-error-anchor>
           <label for="free-image" class="image-upload__label">
             파일 선택
           </label>
@@ -26,6 +28,8 @@
             id="free-image"
             name="freeImage"
             accept="image/*"
+            data-label="물품 이미지"
+            required
             multiple
           >
           <img
@@ -62,12 +66,13 @@
               type="text"
               id="product-name"
               name="productName"
+              required
             >
           </div>
 
           <div class="form-group">
             <label for="product-status">상태</label>
-            <select id="product-status" name="productStatus">
+            <select id="product-status" name="productStatus" required>
               <option value="">선택</option>
               <option value="high">상</option>
               <option value="middle">중</option>
@@ -81,6 +86,7 @@
               type="text"
               id="sharing-location"
               name="sharingLocation"
+              required
             >
           </div>
 
@@ -90,6 +96,7 @@
               type="date"
               id="sharing-date"
               name="sharingDate"
+              required
             >
           </div>
 
@@ -99,6 +106,7 @@
               type="text"
               id="sharing-time"
               name="sharingTime"
+              required
             >
           </div>
 
@@ -110,12 +118,15 @@
           <div class="form-group quantity-group">
             <label for="product-quantity">수량</label>
 
-            <div class="quantity-input-wrap">
+            <div class="quantity-input-wrap" data-error-anchor>
               <input
                 type="number"
                 id="product-quantity"
                 name="productQuantity"
                 min="1"
+                step="1"
+                data-rule="quantity"
+                required
               >
               <span class="quantity-unit">개</span>
             </div>
@@ -128,6 +139,7 @@
             <textarea
               id="product-description"
               name="productDescription"
+              required
             ></textarea>
           </div>
 
@@ -157,5 +169,6 @@
 {% include 'common/footer.html' %}
 
 <script src="{{ url_for('static', filename='js/free_register.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/form_validation.js') }}" defer></script>
 
 {% endblock section %}
