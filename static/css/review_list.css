@@ -334,3 +334,12 @@
 .review-list-page .review-link:focus-visible {
   outline: none;
 }
+
+/* 사진 프레임 둥근 모서리 */
+.review-list-page .review-image {
+  border-radius: 12px;
+}
+
+.review-list-page .review-card:not(.review-card--placeholder) {
+  border-radius: 14px;
+}

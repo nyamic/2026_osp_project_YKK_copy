@@ -417,11 +417,16 @@
   left: 50%;
   z-index: 1;
   transform: translate(-50%, -50%);
-  padding: 6px 16px;
-  border-radius: 20px;
-  background-color: var(--product-text);
-  color: var(--product-white);
-  font-size: 15px;
+  padding: 4px 14px;
+  border: 1.5px solid #8a807d;
+  border-radius: 8px;
+  background-color: transparent;
+  color: #8a807d;
+  font-family: "Sunflower", "Malgun Gothic", sans-serif; /* 헤더와 같은 글꼴 */
+  font-size: 16px;
+  font-weight: 300;
+  line-height: 1.4;
+  white-space: nowrap;
   pointer-events: none;
 }
 
@@ -432,4 +437,14 @@
 /* 판매완료 표시 기준 위치 (홈 화면은 like.css를 쓰지 않으므로 여기서 지정) */
 .product-list-page .product-image {
   position: relative;
+}
+
+/* 사진 프레임 둥근 모서리 */
+.product-list-page .product-image {
+  border-radius: 12px;
+}
+
+/* 카드 테두리도 사진 모서리에 맞춰 둥글게 */
+.product-list-page .product-card:not(.product-card--placeholder) {
+  border-radius: 14px;
 }

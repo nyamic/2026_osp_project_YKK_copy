@@ -208,3 +208,12 @@
 .giveaway-page .giveaway-card-link:focus-visible {
   outline: none;
 }
+
+/* 사진 프레임 둥근 모서리 (상품·리뷰 목록과 동일) */
+.giveaway-page .giveaway-image {
+  border-radius: 12px;
+}
+
+.giveaway-page .giveaway-card {
+  border-radius: 14px;
+}
