@@ -95,9 +95,42 @@ def reg_item_submit_post():
         return render_template("result.html", data=data,
                                img_path="static/images/{}".format(image_file.filename))
 
-@app.route("/login")
+def safe_redirect_target(target):
+    if target and target.startswith("/") and not target.startswith("//") and "\\" not in target:
+        return target
+    return url_for("main_page")
+
+@app.route("/login", methods=["GET", "POST"])
 def login():
-    return render_template("login.html")
+    redirect_to = request.values.get("redirect", "")
+    if request.method == "GET":
+        if session.get("id"):
+            return redirect(safe_redirect_target(redirect_to))
+        return render_template("login.html", redirect_to=redirect_to)
+
+    if DB is None:
+        return DB_DISABLED_MESSAGE
+
+    user_id = request.form.get("id", "").strip()
+    pw = request.form.get("pw", "")
+
+    def login_failed(message, status):
+        return render_template("login.html", error=message, login_id=user_id,
+                               redirect_to=redirect_to), status
+
+    if not user_id or not pw:
+        return login_failed("아이디와 비밀번호를 입력해 주세요.", 400)
+    try:
+        found = DB.find_user(user_id, pw)
+    except RequestException:
+        app.logger.exception("로그인 조회 실패")
+        return login_failed("로그인 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.", 503)
+    if not found:
+        return login_failed("아이디 또는 비밀번호가 올바르지 않습니다.", 401)
+
+    session.clear()
+    session["id"] = user_id
+    return redirect(safe_redirect_target(redirect_to))
 
 @app.route("/logout")
 def logout():

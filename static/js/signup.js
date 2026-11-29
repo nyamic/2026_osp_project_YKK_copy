@@ -59,15 +59,6 @@ document.addEventListener("DOMContentLoaded", () => {
     showMessage(idMessage, "", null);
   });
 
-  document.querySelectorAll(".auth-password-toggle").forEach((toggle) => {
-    const input = toggle.parentElement.querySelector("input");
-    toggle.addEventListener("click", () => {
-      const visible = input.type === "password";
-      input.type = visible ? "text" : "password";
-      toggle.setAttribute("aria-pressed", String(visible));
-      toggle.setAttribute("aria-label", visible ? "비밀번호 숨기기" : "비밀번호 보기");
-    });
-  });
 
   function isSequential(text) {
     const lower = text.toLowerCase();
@@ -180,11 +171,6 @@ document.addEventListener("DOMContentLoaded", () => {
     showMessage(passwordMessage, "", null);
     showMessage(passwordStrengthMessage, "", null);
     checkedId = null;
-    document.querySelectorAll(".auth-password-toggle").forEach((toggle) => {
-      toggle.parentElement.querySelector("input").type = "password";
-      toggle.setAttribute("aria-pressed", "false");
-      toggle.setAttribute("aria-label", "비밀번호 보기");
-    });
     setTimeout(() => {
       emailDomain.readOnly = emailDomainSelect.value !== "";
     });

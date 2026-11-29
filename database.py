@@ -45,6 +45,14 @@ class DBhandler:
         self.db.child("user").push(user_info)
         return True
 
+    def find_user(self, id_string, pw):
+        pw_hash = hashlib.sha256(pw.encode('utf-8')).hexdigest()
+        users = self.db.child("user").get().val() or {}
+        for user in users.values():
+            if isinstance(user, dict) and user.get('id') == id_string and user.get('pw') == pw_hash:
+                return True
+        return False
+
     def get_reviews(self):
         records = self.db.child("review").get().val() or {}
         reviews = []
