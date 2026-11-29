@@ -199,7 +199,7 @@ class DBhandler:
 
         return giveaways
 
-def get_free(self, key):
+    def get_free(self, key):
         item = self.db.child("free").child(key).get().val()
         if not isinstance(item, dict):
             return None
