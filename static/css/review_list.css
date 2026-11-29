@@ -313,3 +313,24 @@
     display: none;
   }
 }
+
+/* 마우스를 올리면 카드 전체(사진·제목·별점·내용)에 테두리 */
+.review-list-page .review-card:not(.review-card--placeholder) {
+  border-radius: 4px;
+  outline: 2px solid transparent;
+  outline-offset: 8px;
+  transition: outline-color 0.15s ease;
+}
+
+.review-list-page .review-card:not(.review-card--placeholder):hover,
+.review-list-page .review-card:not(.review-card--placeholder):focus-within {
+  outline-color: var(--review-text);
+}
+
+.review-list-page .review-link:hover .review-title {
+  text-decoration: none;
+}
+
+.review-list-page .review-link:focus-visible {
+  outline: none;
+}
