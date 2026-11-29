@@ -1,14 +1,13 @@
 import os
 import json
 import re
-from flask import Flask, jsonify, render_template, request, session, abort, redirect, url_for
-from flask import Flask, jsonify, render_template, request, session, abort, redirect, url_for
-from database import DBhandler
-from requests.exceptions import RequestException
+import uuid
 from datetime import datetime
 
-import os
-import uuid
+from flask import Flask, jsonify, render_template, request, session, abort, redirect, url_for
+from requests.exceptions import RequestException
+
+from database import DBhandler
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY", "dev-secret-key")
@@ -43,6 +42,22 @@ def allowed_file(filename):
         '.' in filename and
         filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
     )
+def save_image(image_file):
+    """업로드 이미지를 겹치지 않는 이름(uuid)으로 저장하고 파일명을 돌려준다."""
+    ext = image_file.filename.rsplit(".", 1)[1].lower()
+    img_name = f"{uuid.uuid4().hex}.{ext}"
+    os.makedirs("static/images", exist_ok=True)
+    image_file.save(os.path.join("static/images", img_name))
+    return img_name
+
+def parse_price(value, default=None):
+    """가격 필터 값을 0 이상의 정수로 바꾼다. 숫자가 아니면 default."""
+    try:
+        price = int(value)
+    except (TypeError, ValueError):
+        return default
+    return price if price >= 0 else default
+
 def make_date_text(created_at):
     s = str(created_at)
     if len(s) != 8 or not s.isdigit():
@@ -96,16 +111,6 @@ def view_item_detail(name):
         abort(404)
     img_path = data.get("img_path")
     return render_template("product_detail.html", name=name, data=data, img_path=img_path, logged_in=logged_in, sold=bool(data.get("sold")))
-
-@app.route('/register-items')
-def register_items():
-    return render_template('reg_items.html')
-
-@app.route("/submit_item")
-def reg_item_submit():
-    name=request.args.get("name")
-    status=request.args.get("status")
-    return "Input name:" + name + " input status:" + status
 
 @app.route("/submit_item_post", methods=["POST"])
 def regist_product():
@@ -163,9 +168,8 @@ def regist_product():
             </script>
             """
 
-        # 이미지 저장
-        img_name = image_file.filename
-        image_file.save("static/images/{}".format(img_name))
+        # 이미지 저장 (같은 이름 파일 덮어쓰기 방지)
+        img_name = save_image(image_file)
 
         item_data = {
             "seller_id": data["writerId"],
@@ -314,8 +318,8 @@ def product_list():
                 conditions = []
             if "__none__" in locations:
                 locations = []
-            min_price = int(min_price or 0)
-            max_price = int(max_price) if max_price else None
+            min_price = parse_price(min_price, 0)
+            max_price = parse_price(max_price)
 
             filtered_products = []
 
@@ -391,10 +395,6 @@ def product_list():
         total_pages=total_pages,
         list_error=list_error,
     ), (503 if list_error else 200)
-
-@app.route("/products/detail")
-def product_detail():
-    return render_template("product_detail.html")
 
 @app.route("/products/register")
 def product_register():
@@ -519,8 +519,7 @@ def regist_review():
         </script>
         """
 
-    img_name = image_file.filename
-    image_file.save("static/images/{}".format(img_name))
+    img_name = save_image(image_file)
 
     DB.insert_review(data, img_name)
 
@@ -694,16 +693,7 @@ def free_submit_post():
             </script>
             """
 
-    os.makedirs("static/images", exist_ok=True)
-
-    img_names = []
-
-    for image_file in image_files:
-        ext = image_file.filename.rsplit(".", 1)[1].lower()
-        img_name = f"{uuid.uuid4().hex}.{ext}"
-
-        image_file.save(os.path.join("static/images", img_name))
-        img_names.append(img_name)
+    img_names = [save_image(image_file) for image_file in image_files]
 
     DB.insert_free(data, img_names)
 
