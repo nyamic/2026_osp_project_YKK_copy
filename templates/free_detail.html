@@ -13,7 +13,7 @@
     <!-- 상품 이미지 영역 -->
     <div class="product-detail-image"
          data-base="{{ url_for('static', filename='images/') }}"
-         data-images='{{ [free.img_path or "dee-1lbmrKTx8gQ-unsplash.jpg"] | tojson }}'>
+         data-images='{{ (free.images or ["dee-1lbmrKTx8gQ-unsplash.jpg"]) | tojson }}'>
 
       <div class="product-image">
         <img id="productMainImage" src="{{ url_for('static', filename='images/' ~ (free.img_path or 'dee-1lbmrKTx8gQ-unsplash.jpg')) }}" alt="{{ free.product_name }}">

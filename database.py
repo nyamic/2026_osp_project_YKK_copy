@@ -4,6 +4,12 @@ import json
 import hashlib
 
 
+def giveaway_images(value):
+    if isinstance(value, list):
+        return [name for name in value if name]
+    return [value] if value else []
+
+
 class DBhandler:
     def __init__(self):
         with open('./authentication/firebase_auth.json') as f:
@@ -188,7 +194,7 @@ class DBhandler:
             giveaways.append({
                 "key": key,
                 "name": item.get("productName") or "이름 없는 물품",
-                "image": item.get("freeImage") or "",
+                "image": (giveaway_images(item.get("freeImage")) or [""])[0],
                 "place": item.get("sharingLocation") or "장소 미입력",
                 "schedule": schedule or "일정 미입력",
                 "condition": status_labels.get(
@@ -203,6 +209,7 @@ class DBhandler:
         item = self.db.child("giveaway").child(key).get().val()
         if not isinstance(item, dict):
             return None
+        images = giveaway_images(item.get("freeImage"))
         return {
             "key": key,
             "writer_id": item.get("writerId", ""),
@@ -213,5 +220,6 @@ class DBhandler:
             "sharing_time": item.get("sharingTime", ""),
             "product_quantity": int(item.get("productQuantity", 0) or 0),
             "product_description": item.get("productDescription", ""),
-            "img_path": item.get("freeImage") or "",
+            "img_path": images[0] if images else "",
+            "images": images,
         }
