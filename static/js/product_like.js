@@ -23,8 +23,8 @@ document.addEventListener("DOMContentLoaded", function () {
                 button.dataset.liked = String(liked);
 
                 icon.src = liked
-                    ? "/static/images/heart_filled.png"
-                    : "/static/images/heart_empty.png";
+                    ? "/static/images/heart_filled.svg"
+                    : "/static/images/heart_empty.svg";
             }
 
             try {
