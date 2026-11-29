@@ -378,3 +378,10 @@
     width: auto;
   }
 }
+
+/* 로그인 아이디로 자동 입력되는 작성자 칸 */
+.review-register-page input[readonly] {
+  background-color: #f5eedc;
+  color: #7a6a64;
+  cursor: default;
+}

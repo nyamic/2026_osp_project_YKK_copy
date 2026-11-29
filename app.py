@@ -116,12 +116,14 @@ def view_item_detail(name):
 def regist_product():
         if DB is None:
             return DB_DISABLED_MESSAGE
+        user_id = session.get("id")
+        if user_id is None:
+            return LOGIN_REQUIRED_MESSAGE, 401
         data = request.form
         image_file = request.files.get("productImage")
 
         # 필수 항목 검사
         required_fields = [
-            "writerId",
             "productName",
             "productPrice",
             "category",
@@ -172,7 +174,7 @@ def regist_product():
         img_name = save_image(image_file)
 
         item_data = {
-            "seller_id": data["writerId"],
+            "seller_id": user_id,
             "price": price,
             "address": data["address"],
             "status": data["productStatus"],
@@ -398,7 +400,9 @@ def product_list():
 
 @app.route("/products/register")
 def product_register():
-    return render_template("product_register.html")
+    if session.get("id") is None:
+        return LOGIN_REQUIRED_MESSAGE, 401
+    return render_template("product_register.html", writer_id=session["id"])
 
 
 @app.route("/reviews")
@@ -478,20 +482,33 @@ def review_helpful(review_key):
 
 @app.route("/reviews/register")
 def review_register():
-    return render_template("review_register.html")
+    if session.get("id") is None:
+        return LOGIN_REQUIRED_MESSAGE, 401
+    return render_template("review_register.html", writer_id=session["id"])
+
+@app.route("/giveaways/register")
+def free_register():
+    if session.get("id") is None:
+        return LOGIN_REQUIRED_MESSAGE, 401
+    return render_template("free_register.html", writer_id=session["id"])
 
 @app.route("/regist/review", methods=["POST"])
 def regist_review():
-    data = request.form
+    if DB is None:
+        return DB_DISABLED_MESSAGE
+    writer_id = session.get("id")
+    if writer_id is None:
+        return LOGIN_REQUIRED_MESSAGE, 401
+    data = request.form.to_dict()
+    data["writerId"] = writer_id
     image_file = request.files.get("reviewImage")
-    
-    writer_id = data.get("writerId", "").strip()
+
     product_name = data.get("productName", "").strip()
     rating = data.get("rating", "").strip()
     title = data.get("reviewTitle", "").strip()
     content = data.get("reviewContent", "").strip()
 
-    if not all([writer_id, product_name, rating, title, content]):
+    if not all([product_name, rating, title, content]):
         return """
         <script>
             alert("모든 항목을 입력해주세요.");
@@ -634,11 +651,14 @@ def giveaway_home():
 def free_submit_post():
     if DB is None:
         return DB_DISABLED_MESSAGE
+    writer_id = session.get("id")
+    if writer_id is None:
+        return LOGIN_REQUIRED_MESSAGE, 401
 
     data = request.form.to_dict()
+    data["writerId"] = writer_id
     image_files = request.files.getlist("freeImage")
 
-    writer_id = data.get("writerId", "").strip()
     product_name = data.get("productName", "").strip()
     product_status = data.get("productStatus", "").strip()
     sharing_location = data.get("sharingLocation", "").strip()
@@ -648,7 +668,6 @@ def free_submit_post():
     product_description = data.get("productDescription", "").strip()
 
     if not all([
-        writer_id,
         product_name,
         product_status,
         sharing_location,
