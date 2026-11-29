@@ -89,7 +89,9 @@
         <p class="product-list-message" role="alert">{{ list_error }}</p>
 
         {% elif not products %}
-        <p class="product-list-message">등록된 상품이 없습니다.</p>
+        <p class="product-list-message product-list-message--empty">
+          {% if filtered %}조건에 맞는 상품이 없습니다.{% else %}등록된 상품이 없습니다.{% endif %}
+        </p>
 
         {% else %}
         <div class="product-list">
@@ -122,6 +124,17 @@
               </div>
             </a>
             <p class="like-message"></p>
+          </div>
+          {% endfor %}
+
+          {# 상품이 한 페이지 분량보다 적어도 페이지네이션 위치가 고정되도록 빈 칸 채우기 #}
+          {% for _ in range(per_page - products|length) %}
+          <div class="product-card product-card--placeholder" aria-hidden="true">
+            <div class="product-image"></div>
+            <div class="product-info">
+              <p class="product-name">&nbsp;</p>
+              <p class="product-price">&nbsp;</p>
+            </div>
           </div>
           {% endfor %}
         </div>

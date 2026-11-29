@@ -367,9 +367,14 @@ def product_list():
 
     start = (page - 1) * per_page
 
+    # 정렬·페이지 외의 조건이 걸려 있으면 '조건에 맞는 상품 없음'으로 안내
+    filtered = bool(set(request.args) - {"page", "sort"})
+
     return render_template(
         "product_list.html",
         products=products[start:start + per_page],
+        per_page=per_page,
+        filtered=filtered,
         page=page,
         total_pages=total_pages,
         list_error=list_error,
@@ -428,6 +433,7 @@ def review_list():
     return render_template(
         "review_list.html",
         reviews=reviews[start:start + per_page],
+        per_page=per_page,
         page=page,
         total_pages=total_pages,
         sort=sort,

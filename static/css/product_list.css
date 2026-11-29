@@ -369,6 +369,15 @@
 .product-list-page .product-pagination .pagination-button:disabled {
   opacity: 0.45;
 }
+/* 빈 목록 안내 문구 */
+.product-list-page .product-list-message--empty {
+  color: #a59c9a;
+}
+
+/* 페이지네이션 위치 고정용 빈 칸 */
+.product-list-page .product-card--placeholder {
+  visibility: hidden;
+}
 
 /* 이미지 링크가 칸 전체를 채워야 사진이 잘리지 않고 비율대로 들어감 */
 .product-list-page .product-image > .product-link {

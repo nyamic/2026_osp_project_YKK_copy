@@ -300,3 +300,19 @@
 .review-list-page .review-pagination .pagination-button:disabled {
   opacity: 0.45;
 }
+/* 빈 목록 안내 문구 */
+.review-list-page .review-list-message--empty {
+  color: #a59c9a;
+}
+
+/* 페이지네이션 위치 고정용 빈 칸 */
+.review-list-page .review-card--placeholder {
+  visibility: hidden;
+}
+
+/* 모바일(1열)에서는 빈 칸이 너무 길어지므로 채우지 않음 */
+@media (max-width: 767px) {
+  .review-list-page .review-card--placeholder {
+    display: none;
+  }
+}
