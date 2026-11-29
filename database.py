@@ -28,17 +28,19 @@ class DBhandler:
         if users.val() is None:
             return True
         for res in users.each():
-            if res.val()['id'] == id_string:
+            if (res.val() or {}).get('id') == id_string:
                 return False
         return True
 
     def insert_user(self, data, pw):
-        if not self.user_duplicate_check(str(data['id'])):
+        user_id = str(data['id']).strip()
+        if not self.user_duplicate_check(user_id):
             return False
         user_info = {
-            "id": data['id'],
+            "id": user_id,
             "pw": hashlib.sha256(pw.encode('utf-8')).hexdigest(),
-            "nickname": data['nickname']
+            "email": data['email'].strip(),
+            "phone": data['phone'].strip()
         }
         self.db.child("user").push(user_info)
         return True

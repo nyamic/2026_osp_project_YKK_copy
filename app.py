@@ -1,4 +1,6 @@
 import os
+import json
+import re
 from flask import Flask, jsonify, render_template, request, session, abort, redirect, url_for
 from database import DBhandler
 from requests.exceptions import RequestException
@@ -106,16 +108,63 @@ def logout():
 def signup():
     return render_template("signup.html")
 
+def alert_back(message):
+    return f"<script>alert({json.dumps(message, ensure_ascii=False)}); history.back();</script>"
+
+ID_PATTERN = r"[a-z0-9]{4,20}"
+
+def is_sequential(text):
+    codes = [ord(c) for c in text.lower()]
+    step = codes[1] - codes[0]
+    return abs(step) == 1 and all(b - a == step for a, b in zip(codes, codes[1:]))
+
+def password_problem(pw, user_id):
+    if len(pw) < 8:
+        return "비밀번호는 8자 이상으로 입력해 주세요."
+    if re.fullmatch(r"(.{1,4})\1+", pw):
+        return "같은 문자나 패턴만 반복된 비밀번호는 사용할 수 없습니다."
+    if is_sequential(pw):
+        return "연속된 문자로만 된 비밀번호는 사용할 수 없습니다."
+    kinds = sum(bool(re.search(p, pw)) for p in (r"[A-Za-z]", r"[0-9]", r"[^A-Za-z0-9]"))
+    if kinds < 2:
+        return "영문, 숫자, 특수문자 중 2가지 이상을 함께 사용해 주세요."
+    if len(user_id) >= 3 and user_id.lower() in pw.lower():
+        return "비밀번호에 아이디를 포함할 수 없습니다."
+    return None
+
+@app.route("/check_id")
+def check_id():
+    if DB is None:
+        return jsonify({"error": "DB unavailable"}), 503
+    user_id = request.args.get("id", "").strip()
+    if not re.fullmatch(ID_PATTERN, user_id):
+        return jsonify({"error": "Invalid ID format"}), 400
+    return jsonify({"available": DB.user_duplicate_check(user_id)})
+
 @app.route("/signup_post", methods=['POST'])
 def register_user():
     if DB is None:
         return DB_DISABLED_MESSAGE
-    data=request.form
-    pw=request.form['pw']
-    if DB.insert_user(data,pw):
-        return render_template("login.html")
-    else:
-        return render_template("signup.html", error="User ID already exists!")
+    data = request.form
+    if not all(data.get(key, "").strip() for key in ("id", "pw", "email", "phone")):
+        return alert_back("모든 항목을 입력해 주세요.")
+    if not re.fullmatch(ID_PATTERN, data["id"].strip()):
+        return alert_back("아이디는 영문 소문자와 숫자 4~20자로 입력해 주세요.")
+    problem = password_problem(data["pw"], data["id"].strip())
+    if problem:
+        return alert_back(problem)
+    if data["pw"] != data.get("password_confirm"):
+        return alert_back("비밀번호가 일치하지 않습니다.")
+    if not re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", data["email"].strip()):
+        return alert_back("올바른 이메일 주소를 입력해 주세요.")
+    if not re.fullmatch(r"\d{2,3}-\d{3,4}-\d{4}", data["phone"].strip()):
+        return alert_back("올바른 전화번호를 입력해 주세요.")
+    if not DB.insert_user(data, data["pw"]):
+        return alert_back("이미 사용 중인 아이디입니다.")
+    return (
+        '<script>alert("회원가입이 완료되었습니다. 로그인해 주세요."); '
+        f'location.href = "{url_for("login")}";</script>'
+    )
 
 @app.route("/main")
 def main_page():
