@@ -34,6 +34,7 @@
           class="giveaway-card"
           data-giveaway-key="{{ item.key }}"
         >
+          <a href="{{ url_for('giveaway_detail', free_key=item.key) }}" class="giveaway-card-link">
           <div class="giveaway-image">
             {% if item.image %}
             <img
@@ -60,6 +61,7 @@
               상태: {{ item.condition }}
             </p>
           </div>
+          </a>
         </article>
         {% endfor %}
       </div>

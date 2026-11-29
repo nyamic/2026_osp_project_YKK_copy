@@ -1,4 +1,5 @@
 @import url("https://fonts.googleapis.com/css2?family=Sunflower:wght@300&display=swap");
+@import url("jeju-gothic.css");
 
 /* =====================================
    전체 기본 설정
@@ -43,7 +44,7 @@ input {
 
     display: grid;
     grid-template-columns: 1fr;
-    grid-template-rows: 165px 89px 458px;
+    grid-template-rows: 165px 89px 500px;
 
     justify-items: center;
     align-content: center;
@@ -127,7 +128,7 @@ input {
     grid-row: 2;
 
     width: 538px;
-    height: 517px;
+    height: 559px;
 
     position: relative;
     background: none;
@@ -195,7 +196,8 @@ input {
     display: grid;
     grid-template-columns: 129px 1fr;
     align-items: center;
-    gap: 15px;
+    column-gap: 15px;
+    row-gap: 4px;
 }
 
 
@@ -274,6 +276,128 @@ input {
 
 .auth-check-button:hover {
     background-color: #F04449;
+}
+
+.auth-input::placeholder {
+    color: #A59C9A;
+    font-size: 14px;
+}
+
+
+/* =====================================
+   비밀번호 보기 버튼
+===================================== */
+
+.auth-password-input {
+    width: 100%;
+    position: relative;
+}
+
+.auth-password-input .auth-input {
+    padding-right: 44px;
+}
+
+.auth-password-toggle {
+    position: absolute;
+    top: 50%;
+    right: 10px;
+    transform: translateY(-50%);
+
+    width: 28px;
+    height: 28px;
+
+    display: grid;
+    place-items: center;
+
+    border: none;
+    background: none;
+    color: #A59C9A;
+
+    cursor: pointer;
+}
+
+.auth-password-toggle:hover,
+.auth-password-toggle[aria-pressed="true"] {
+    color: #38251F;
+}
+
+.auth-password-toggle[aria-pressed="true"] .auth-password-toggle-slash {
+    display: none;
+}
+
+
+/* =====================================
+   입력 안내 문구
+===================================== */
+
+.auth-message {
+    grid-column: 2;
+
+    height: 14px;
+    padding-left: 4px;
+
+    font-family: "Jeju Gothic", "Malgun Gothic", sans-serif;
+    font-weight: 400;
+    font-size: 11px;
+    line-height: 14px;
+    opacity: 0.8;
+}
+
+.auth-message--error {
+    color: #FF514F;
+}
+
+.auth-message--success {
+    color: #2E9E5B;
+}
+
+
+/* =====================================
+   이메일 / 전화번호 분리 입력
+===================================== */
+
+.auth-split-input {
+    width: 100%;
+    min-width: 0;
+
+    display: grid;
+    align-items: center;
+    gap: 4px;
+}
+
+.auth-email-input {
+    grid-template-columns: 1fr auto 1fr 104px;
+}
+
+.auth-phone-input {
+    grid-template-columns: 78px auto 1fr auto 1fr;
+}
+
+.auth-split-input .auth-input {
+    padding: 0 8px;
+    font-size: 15px;
+}
+
+.auth-phone-input .auth-input {
+    text-align: center;
+    text-align-last: center;
+    letter-spacing: 2px;
+}
+
+.auth-split-input .auth-input[readonly] {
+    color: #6B5A53;
+}
+
+.auth-separator {
+    font-size: 16px;
+    color: #38251F;
+}
+
+.auth-select {
+    font-family: inherit;
+    font-weight: inherit;
+    color: #38251F;
+    cursor: pointer;
 }
 
 

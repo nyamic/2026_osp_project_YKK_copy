@@ -1,7 +1,21 @@
 from datetime import date, datetime
+import time
 import pyrebase
 import json
 import hashlib
+
+
+GIVEAWAY_STATUS_LABELS = {
+    "high": "상",
+    "middle": "중",
+    "low": "하",
+}
+
+
+def giveaway_images(value):
+    if isinstance(value, list):
+        return [name for name in value if name]
+    return [value] if value else []
 
 
 class DBhandler:
@@ -17,8 +31,10 @@ class DBhandler:
             "price": int(data["price"]),
             "address": data["address"],
             "status": data["status"],
-            "email": data["email"],
-            "img_path": img_path
+            "img_path": img_path,
+            "category": data.get("category", ""),
+            "description": data["description"],
+            "created_at": int(time.time())
         }
 
         self.db.child("item").child(name).set(item_info)
@@ -28,20 +44,30 @@ class DBhandler:
         if users.val() is None:
             return True
         for res in users.each():
-            if res.val()['id'] == id_string:
+            if (res.val() or {}).get('id') == id_string:
                 return False
         return True
 
     def insert_user(self, data, pw):
-        if not self.user_duplicate_check(str(data['id'])):
+        user_id = str(data['id']).strip()
+        if not self.user_duplicate_check(user_id):
             return False
         user_info = {
-            "id": data['id'],
+            "id": user_id,
             "pw": hashlib.sha256(pw.encode('utf-8')).hexdigest(),
-            "nickname": data['nickname']
+            "email": data['email'].strip(),
+            "phone": data['phone'].strip()
         }
         self.db.child("user").push(user_info)
         return True
+
+    def find_user(self, id_string, pw):
+        pw_hash = hashlib.sha256(pw.encode('utf-8')).hexdigest()
+        users = self.db.child("user").get().val() or {}
+        for user in users.values():
+            if isinstance(user, dict) and user.get('id') == id_string and user.get('pw') == pw_hash:
+                return True
+        return False
 
     def get_reviews(self):
         records = self.db.child("review").get().val() or {}
@@ -63,6 +89,7 @@ class DBhandler:
             })
 
         return reviews
+    
     def get_products(self):
         records = self.db.child("item").get().val() or {}
         products = []
@@ -76,6 +103,10 @@ class DBhandler:
                 "name": key,
                 "price": int(item.get("price", 0) or 0),
                 "img_path": item.get("img_path") or "",
+                "status": item.get("status", ""),
+                "address": item.get("address", ""),
+                "category": item.get("category", ""),
+                "created_at": int(item.get("created_at", 0) or 0)
             })
 
         return products
@@ -122,6 +153,23 @@ class DBhandler:
         if result.val() is None:
             return False
         return result.val()
+
+    def get_heart_counts(self):
+        result = self.db.child("heart").get()
+        counts = {}
+
+        if result.val() is None:
+            return counts
+
+        for user in result.each() or []:
+            for product in user.each() or []:
+                product_data = product.val() or {}
+
+                if product_data.get("liked", False):
+                    name = product.key()
+                    counts[name] = counts.get(name, 0) + 1
+
+        return counts
         
     def get_review_bykey(self, review_key):
         review = self.db.child("review").child(review_key).get().val()
@@ -179,12 +227,6 @@ class DBhandler:
         if not isinstance(records, dict):
             raise ValueError("giveaway 데이터는 고유 키별로 저장해야 합니다.")
 
-        status_labels = {
-            "high": "상",
-            "middle": "중",
-            "low": "하",
-        }
-
         weekdays = "월화수목금토일"
         giveaways = []
 
@@ -218,10 +260,10 @@ class DBhandler:
             giveaways.append({
                 "key": key,
                 "name": item.get("productName") or "이름 없는 물품",
-                "image": item.get("freeImage") or "",
+                "image": (giveaway_images(item.get("freeImage")) or [""])[0],
                 "place": item.get("sharingLocation") or "장소 미입력",
                 "schedule": schedule or "일정 미입력",
-                "condition": status_labels.get(
+                "condition": GIVEAWAY_STATUS_LABELS.get(
                     status,
                     status or "미입력"
                 ),
@@ -229,3 +271,22 @@ class DBhandler:
 
         return giveaways
 
+    def get_free(self, key):
+        item = self.db.child("giveaway").child(key).get().val()
+        if not isinstance(item, dict):
+            return None
+        images = giveaway_images(item.get("freeImage"))
+        status = str(item.get("productStatus") or "").strip()
+        return {
+            "key": key,
+            "writer_id": item.get("writerId", ""),
+            "product_name": item.get("productName", ""),
+            "product_status": GIVEAWAY_STATUS_LABELS.get(status, status),
+            "sharing_location": item.get("sharingLocation", ""),
+            "sharing_date": item.get("sharingDate", ""),
+            "sharing_time": item.get("sharingTime", ""),
+            "product_quantity": int(item.get("productQuantity", 0) or 0),
+            "product_description": item.get("productDescription", ""),
+            "img_path": images[0] if images else "",
+            "images": images,
+        }
