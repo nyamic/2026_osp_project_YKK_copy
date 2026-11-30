@@ -61,7 +61,7 @@
   width: 100%;
   aspect-ratio: 1 / 1;
   overflow: hidden;
-  background-color: #fff;
+  background-color: transparent; /* 정사각형이 아닌 사진의 남는 부분이 페이지 배경과 같은 색으로 보이게 */
 }
 
 .review-detail-page .review-image img {
