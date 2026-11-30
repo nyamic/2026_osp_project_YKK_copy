@@ -41,19 +41,45 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     }
 
-    // ===== 나눔받기 버튼 =====
+    // ===== 나눔받기 버튼: 서버에 신청 저장 =====
     const shareButton = document.getElementById("shareBtn");
 
     if (shareButton) {
-        shareButton.addEventListener("click", function () {
-            alert("나눔 신청이 완료되었습니다!");
+        shareButton.addEventListener("click", async function () {
+            if (!confirm("이 물품의 나눔을 신청할까요?")) return;
 
-            shareButton.textContent = "나눔완료";
-            shareButton.style.backgroundColor = "#d9d9d9";
-            shareButton.style.borderColor = "#d9d9d9";
-            shareButton.style.color = "#888888";
-            shareButton.style.cursor = "default";
             shareButton.disabled = true;
+            try {
+                const res = await fetch(shareButton.dataset.applyUrl, { method: "POST" });
+                const data = await res.json().catch(() => ({}));
+
+                if (res.ok) {
+                    alert("나눔 신청이 완료되었습니다!");
+                    location.reload(); // 남은 수량과 버튼 상태 갱신
+                    return;
+                }
+                if (res.status === 401) {
+                    if (confirm("로그인 후 이용할 수 있는 기능입니다.\n로그인하시겠습니까?")) {
+                        const back = encodeURIComponent(location.pathname + location.search);
+                        location.href = `/login?redirect=${back}`;
+                    }
+                } else if (res.status === 403) {
+                    alert("본인이 등록한 나눔은 신청할 수 없습니다.");
+                } else if (data.result === "already") {
+                    alert("이미 신청한 나눔입니다.");
+                    location.reload();
+                    return;
+                } else if (data.result === "closed") {
+                    alert("수량이 모두 소진되어 나눔이 마감되었습니다.");
+                    location.reload();
+                    return;
+                } else {
+                    alert("신청 중 문제가 생겼습니다. 잠시 후 다시 시도해 주세요.");
+                }
+            } catch (e) {
+                alert("네트워크 오류가 발생했습니다.");
+            }
+            shareButton.disabled = false;
         });
     }
 

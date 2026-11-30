@@ -61,6 +61,21 @@
           <span class="seller-condition">{{ free.product_status }}</span>
         </div>
 
+        <div class="seller-item">
+          <span class="seller-label">수량</span>
+          <span class="seller-quantity">{{ remaining }}개 남음 (총 {{ free.product_quantity }}개)</span>
+        </div>
+
+        {% if is_owner %}
+        <!-- 작성자에게만: 누가 신청했는지 -->
+        <div class="seller-item">
+          <span class="seller-label">신청자</span>
+          <span class="seller-applicants">
+            {% if free.applicants %}{% for a in free.applicants %}@{{ a }}{% if not loop.last %}, {% endif %}{% endfor %}{% else %}아직 없음{% endif %}
+          </span>
+        </div>
+        {% endif %}
+
       </div>
 
       <!-- 상품 설명 -->
@@ -81,8 +96,10 @@
           삭제하기
         </button>
         {% else %}
-        <button type="button" class="btn btn--primary" id="shareBtn">
-          나눔받기
+        <button type="button" class="btn btn--primary" id="shareBtn"
+                data-apply-url="{{ url_for('apply_free', free_key=free.key) }}"
+                {% if applied or remaining <= 0 %}disabled{% endif %}>
+          {% if applied %}신청완료{% elif remaining <= 0 %}나눔마감{% else %}나눔받기{% endif %}
         </button>
         {% endif %}
 

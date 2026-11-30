@@ -755,7 +755,22 @@ def giveaway_detail():
 
     user_id = session.get("id")
     is_owner = bool(user_id) and user_id == free.get("writer_id")
-    return render_template("free_detail.html", free=free, is_owner=is_owner)
+    applied = bool(user_id) and user_id in free["applicants"]
+    remaining = max(free["product_quantity"] - len(free["applicants"]), 0)
+    return render_template("free_detail.html", free=free, is_owner=is_owner,
+                           applied=applied, remaining=remaining)
+
+@app.route("/giveaways/<free_key>/apply", methods=["POST"])
+def apply_free(free_key):
+    """나눔받기 신청: 로그인 필요, 작성자 본인 불가, 1인 1회, 수량이 남아 있을 때만"""
+    user_id = session.get("id")
+    if user_id is None:
+        return jsonify({"error": "Login required"}), 401
+    if DB is None:
+        return jsonify({"error": "DB unavailable"}), 503
+    result = DB.apply_free(free_key, user_id)
+    status = {"ok": 200, "not_found": 404, "owner": 403, "already": 409, "closed": 409}[result]
+    return jsonify({"result": result}), status
 
 @app.route("/buy_item/<name>", methods=["POST"])
 def buy_item(name):
