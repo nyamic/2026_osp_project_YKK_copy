@@ -73,10 +73,10 @@
           <div class="form-group">
             <label for="product-status">상태</label>
             <select id="product-status" name="productStatus" required>
-              <option value="">선택</option>
-              <option value="high">상</option>
-              <option value="middle">중</option>
-              <option value="low">하</option>
+              <option value="" selected disabled>선택</option>
+              <option value="new">새 상품</option>
+              <option value="like-new">거의 새 것</option>
+              <option value="used">사용감 있음</option>
             </select>
           </div>
 
@@ -96,6 +96,7 @@
               type="date"
               id="sharing-date"
               name="sharingDate"
+              min="{{ today }}"
               required
             >
           </div>
