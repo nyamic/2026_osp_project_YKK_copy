@@ -4,6 +4,7 @@
 
 <link rel="stylesheet" href="{{ url_for('static', filename='css/product_detail.css') }}">
 <script src="{{ url_for('static', filename='js/product_detail.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/delete_post.js') }}" defer></script>
 
 {% include 'common/header.html' %}
 
@@ -74,12 +75,21 @@
 
       <!-- 버튼 영역 -->
       <div class="product-detail-actions">
+        {% if is_owner %}
+        <!-- 내가 올린 상품: 구매 대신 삭제 -->
+        <button type="button" class="btn btn--delete"
+          data-delete-url="{{ url_for('delete_product', name=name) }}"
+          data-redirect="{{ url_for('product_list') }}">
+          삭제하기
+        </button>
+        {% else %}
         <button type="button" class="btn btn--primary" id="buyBtn"
           data-logged-in="{{ 'true' if logged_in else 'false' }}"
           data-name="{{ name }}"
           {% if sold %}disabled{% endif %}>
         {{ '구매완료' if sold else '구매하기' }}
         </button>
+        {% endif %}
         <button type="button" class="btn btn--secondary" id="backBtn">뒤로가기</button>
       </div>
 

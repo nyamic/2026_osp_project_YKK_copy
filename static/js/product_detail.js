@@ -46,7 +46,8 @@ function goBack() {
   }
 }
 
-document.getElementById("buyBtn").addEventListener("click", handleBuy);
+// 내가 올린 상품이면 구매 버튼 대신 삭제 버튼이 있으므로, 있을 때만 연결
+document.getElementById("buyBtn")?.addEventListener("click", handleBuy);
 document.getElementById("backBtn").addEventListener("click", goBack);
 // 상품 사진 넘겨 보기 (등록할 때 올린 사진 목록 사용)
 (function () {

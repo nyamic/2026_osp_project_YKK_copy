@@ -4,6 +4,7 @@
 
 <link rel="stylesheet" href="{{ url_for('static', filename='css/free-detail.css') }}">
 <script src="{{ url_for('static', filename='js/free_detail.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/delete_post.js') }}" defer></script>
 
 {% include 'common/header.html' %}
 
@@ -72,9 +73,18 @@
       <!-- 버튼 영역 -->
       <div class="product-detail-actions">
 
-        <button type="button" class="btn btn--primary">
+        {% if is_owner %}
+        <!-- 내가 올린 나눔: 나눔받기 대신 삭제 -->
+        <button type="button" class="btn btn--delete"
+                data-delete-url="{{ url_for('delete_free', free_key=free.key) }}"
+                data-redirect="{{ url_for('giveaway_home') }}">
+          삭제하기
+        </button>
+        {% else %}
+        <button type="button" class="btn btn--primary" id="shareBtn">
           나눔받기
         </button>
+        {% endif %}
 
         <button type="button" class="btn btn--secondary">
           뒤로가기

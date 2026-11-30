@@ -42,7 +42,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     // ===== 나눔받기 버튼 =====
-    const shareButton = document.querySelector(".product-detail-actions .btn--primary");
+    const shareButton = document.getElementById("shareBtn");
 
     if (shareButton) {
         shareButton.addEventListener("click", function () {

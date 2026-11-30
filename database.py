@@ -328,3 +328,21 @@ class DBhandler:
             "img_path": images[0] if images else "",
             "images": images,
         }
+
+    # ===== 게시글 삭제 (작성자 확인은 app.py에서) =====
+    def delete_item(self, name):
+        self.db.child("item").child(name).remove()
+        # 이 상품에 남은 좋아요 기록도 정리 (같은 이름으로 다시 등록될 때 숫자가 섞이지 않게)
+        hearts = self.db.child("heart").get().val() or {}
+        for user_id, user_hearts in hearts.items():
+            if isinstance(user_hearts, dict) and name in user_hearts:
+                self.db.child("heart").child(user_id).child(name).remove()
+        return True
+
+    def delete_review(self, key):
+        self.db.child("review").child(key).remove()
+        return True
+
+    def delete_free(self, key):
+        self.db.child("giveaway").child(key).remove()
+        return True
