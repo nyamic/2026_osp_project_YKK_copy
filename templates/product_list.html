@@ -63,15 +63,18 @@
           <div class="filter-group">
             <span class="filter-label">거래 위치</span>
             <div class="filter-options">
-              <label>
-                <input type="checkbox" name="location" class="location-checkbox" value="ecc" checked> ECC
-              </label>
-              <label>
-                <input type="checkbox" name="location" class="location-checkbox" value="학관" checked> 학관
-              </label>
-              <label>
-                <input type="checkbox" name="location" class="location-checkbox" value="아산공학관" checked> 아산공학관
-              </label>
+              {% for location in location_options %}
+                <label>
+                  <input
+                    type="checkbox"
+                    name="location"
+                    class="location-checkbox"
+                    value="{{ location }}"
+                    {% if location in selected_locations %}checked{% endif %}
+                  >
+                  {{ location }}
+                </label>
+              {% endfor %}
             </div>
           </div>
 

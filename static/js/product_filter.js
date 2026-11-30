@@ -126,23 +126,15 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
         // 3. 거래 장소
-        const locationNames = {
-            "ecc": "ECC",
-            "학관": "학관",
-            "아산공학관": "아산공학관"
-        };
-
         const selectedLocations = locationCheckboxes
             .filter(checkbox => checkbox.checked)
-            .map(checkbox => locationNames[checkbox.value]);
+            .map(checkbox => checkbox.value);
 
         // 전체 선택 상태가 아닐 때만 표시
         if (selectedLocations.length !== locationCheckboxes.length) {
             addFilterTag(
                 "거래 장소",
-                selectedLocations.length > 0
-                    ? selectedLocations.join(", ")
-                    : "선택 없음",
+                selectedLocations.length > 0? selectedLocations.join(", "): "선택 없음",
                 "location"
             );
         }

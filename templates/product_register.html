@@ -90,12 +90,25 @@
 
           <div class="form-group">
             <label for="product-address">거래 장소</label>
-            <select id="product-address" name="address" required>
-              <option value="" selected disabled>선택</option>
-              <option value="ECC">ECC</option>
-              <option value="학관">학관</option>
-              <option value="아산공학관">아산공학관</option>
-            </select>
+
+            <div class="address-inputs">
+              <select id="product-address" name="address" required>
+                <option value="" selected disabled>선택</option>
+                <option value="ECC">ECC</option>
+                <option value="학관">학관</option>
+                <option value="아산공학관">아산공학관</option>
+                <option value="중앙도서관">중앙도서관</option>
+                <option value="한우리집">한우리집</option>
+                <option value="직접 입력">직접 입력</option>
+              </select>
+
+              <input
+                type="text"
+                id="custom-address"
+                name="customAddress"
+                placeholder="거래 장소를 입력하세요"
+              >
+            </div>
           </div>
 
           <div class="form-group">
