@@ -209,17 +209,6 @@ ul {
   text-decoration: none;
 }
 
-/* ===== 장식 이미지 ===== */
-.deco {
-  position: absolute;
-  pointer-events: none;
-}
-
-.deco-left-heart { left: 135px;  top: 258px; width: 48px; }
-.deco-left-dash  { left: 188px;  top: 318px; width: 36px; }
-.deco-right-heart{ right: 178px; top: 228px; width: 56px; }
-.deco-right-wave { right: 152px; top: 332px; width: 60px; }
-
 /* ===== 반응형 ===== */
 @media (max-width: 767px) {
   .container { width: 90%; }
@@ -241,7 +230,6 @@ ul {
     aspect-ratio: 200 / 126;
   }
 
-  .deco { display: none; }
 }
 /* 작은 모바일 */
 @media (max-width: 479px) {
