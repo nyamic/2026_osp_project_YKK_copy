@@ -28,6 +28,8 @@ async function handleBuy() {
     } else if (res.status === 409) {
       alert("이미 판매된 상품입니다.");
       location.reload();
+    } else if (res.status === 403) {
+      alert("본인이 등록한 상품은 구매할 수 없습니다.");
     } else if (res.status === 401) {
       alert("로그인이 만료되었습니다. 다시 로그인해 주세요.");
     } else {

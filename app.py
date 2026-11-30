@@ -756,6 +756,10 @@ def buy_item(name):
         return jsonify({"error": "Login required"}), 401
     if DB is None:
         return jsonify({"error": "DB unavailable"}), 503
+    # 판매자 본인은 자기 상품을 구매할 수 없음
+    item = DB.get_item_byname(name)
+    if isinstance(item, dict) and item.get("seller_id") == user_id:
+        return jsonify({"error": "Own item"}), 403
     result = DB.buy_item(name, user_id)
     if result == "not_found":
         return jsonify({"error": "Not found"}), 404
