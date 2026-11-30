@@ -471,3 +471,17 @@
     max-width: 600px;
   }
 }
+
+/* 사진을 고른 뒤에는 '파일 선택' 버튼을 숨기고 사진 영역 전체를 눌러 사진을 추가하게 함
+   (상품 등록과 동일. 사진 위에 버튼이 떠서 오류처럼 보이던 문제) */
+.free-register-page .image-upload:has(.image-upload__preview[src]:not([src=""])) .image-upload__label {
+  top: 0;
+  left: 0;
+  z-index: 1; /* 장수 표시·이전/다음 버튼(z-index 2)보다 아래 */
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  font-size: 0;
+  transform: none;
+}

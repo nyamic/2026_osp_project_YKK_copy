@@ -80,7 +80,7 @@ body > main {
 
 .nav-list {
     width: 100%;
-    max-width: 420px;
+    max-width: 520px;
     height: 100%;
 
     display: flex;
@@ -297,7 +297,7 @@ body > main {
     }
 
     .nav-list {
-        max-width: 340px;
+        max-width: 440px;
     }
 }
 
@@ -340,12 +340,13 @@ body > main {
     }
 
     .nav-list {
-        max-width: 320px;
+        max-width: 380px;
         justify-content: space-around;
     }
 
     .nav-link {
-        font-size: 16px;
+        font-size: 15px;
+        padding: 0 6px;
     }
 
     .nav-link::after {

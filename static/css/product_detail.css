@@ -61,7 +61,7 @@
   width: 100%;
   aspect-ratio: 1 / 1;
   overflow: hidden;
-  background-color: #fff;
+  background-color: transparent; /* 정사각형이 아닌 사진의 남는 부분이 페이지 배경과 같은 색으로 보이게 */
 }
 
 .product-detail-page .product-image img {
@@ -421,4 +421,28 @@
 .product-detail-page .image-count[hidden],
 .product-detail-page .image-navigation[hidden] {
   display: none;
+}
+
+/* 삭제하기 버튼 (작성자 본인에게만 보임): 구매하기 버튼과 같은 코랄색 채움 */
+.product-detail-page .product-detail-actions .btn--delete {
+  border: 1px solid var(--product-coral);
+  background-color: var(--product-coral);
+  color: #fff;
+}
+
+.product-detail-page .product-detail-actions .btn--delete:hover {
+  border-color: #f04449;
+  background-color: #f04449;
+}
+
+.product-detail-page .product-detail-actions .btn--delete:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* 사진 프레임: 배경색 여백 + 둥근 테두리로 정사각형 틀을 보여 줘서
+   비율이 다른 사진도 자연스럽게 보이도록 (목록 필터 버튼과 같은 테두리 색) */
+.product-detail-page .product-image {
+  border: 1.5px solid #e3d8bd;
+  border-radius: 16px;
 }

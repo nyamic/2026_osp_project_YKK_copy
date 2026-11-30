@@ -327,4 +327,41 @@ class DBhandler:
             "product_description": item.get("productDescription", ""),
             "img_path": images[0] if images else "",
             "images": images,
+            # 나눔 신청자: giveaway/{key}/applicants/{사용자} = 신청 시각
+            "applicants": list((item.get("applicants") or {}).keys()),
         }
+
+    def apply_free(self, key, user_id):
+        """나눔 신청 저장. 결과: ok / not_found / owner / already / closed"""
+        item = self.db.child("giveaway").child(key).get().val()
+        if not isinstance(item, dict):
+            return "not_found"
+        if item.get("writerId") == user_id:
+            return "owner"
+        applicants = item.get("applicants") or {}
+        if user_id in applicants:
+            return "already"
+        quantity = int(item.get("productQuantity", 0) or 0)
+        if len(applicants) >= quantity:
+            return "closed"
+        self.db.child("giveaway").child(key).child("applicants").child(user_id).set(
+            datetime.now().strftime("%Y-%m-%d %H:%M"))
+        return "ok"
+
+    # ===== 게시글 삭제 (작성자 확인은 app.py에서) =====
+    def delete_item(self, name):
+        self.db.child("item").child(name).remove()
+        # 이 상품에 남은 좋아요 기록도 정리 (같은 이름으로 다시 등록될 때 숫자가 섞이지 않게)
+        hearts = self.db.child("heart").get().val() or {}
+        for user_id, user_hearts in hearts.items():
+            if isinstance(user_hearts, dict) and name in user_hearts:
+                self.db.child("heart").child(user_id).child(name).remove()
+        return True
+
+    def delete_review(self, key):
+        self.db.child("review").child(key).remove()
+        return True
+
+    def delete_free(self, key):
+        self.db.child("giveaway").child(key).remove()
+        return True
