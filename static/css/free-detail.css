@@ -384,3 +384,10 @@
   opacity: 0.5;
   cursor: default;
 }
+
+/* 사진 프레임: 배경색 여백 + 둥근 테두리로 정사각형 틀을 보여 줘서
+   비율이 다른 사진도 자연스럽게 보이도록 (목록 필터 버튼과 같은 테두리 색) */
+.product-detail-page .product-image {
+  border: 1.5px solid #e3d8bd;
+  border-radius: 16px;
+}
