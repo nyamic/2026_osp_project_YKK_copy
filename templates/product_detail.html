@@ -63,7 +63,7 @@
       <div class="product-price-section">
 
         <span class="product-price">₩ {{ "{:,}".format(data.price) }}</span>
-        <span class="product-status">상태 | {{ data.status }}</span>
+        <span class="product-status">상태 | {{ PRODUCT_STATUS_LABELS.get(data.status, data.status) }}</span>
 
       </div>
 

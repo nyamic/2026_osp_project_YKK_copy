@@ -10,6 +10,14 @@ from requests.exceptions import RequestException
 from database import DBhandler
 
 app = Flask(__name__)
+
+# 상품 상태: DB 값 → 화면 표시 이름 (상품 등록·상세 필터와 같은 이름)
+PRODUCT_STATUS_LABELS = {
+    "new": "새 상품",
+    "like-new": "거의 새 것",
+    "used": "사용감 있음",
+}
+app.jinja_env.globals["PRODUCT_STATUS_LABELS"] = PRODUCT_STATUS_LABELS
 app.secret_key = os.environ.get("SECRET_KEY", "dev-secret-key")
 
 try:
