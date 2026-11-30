@@ -7,7 +7,7 @@
     <img src="{{ url_for('static', filename='images/logo.png') }}" alt="EWHA MARKET">
   </a>
 
-  <!-- 가운데: 메뉴 (홈 / 문구상점 / 무료나눔) -->
+  <!-- 가운데: 메뉴 (홈 / 문구상점 / 무료나눔 / 위시리스트) -->
   {% set ep = request.endpoint %}
   {% set shop_menu = [
     ('product_list', '상품 목록', ['product_list', 'view_item_detail']),
@@ -19,7 +19,7 @@
     ('giveaway_home', '나눔 목록', ['giveaway_home', 'giveaway_detail']),
     ('free_register', '나눔 등록', ['free_register']),
   ] %}
-  {% set shop_active = ep in ['product_list', 'view_item_detail', 'product_register', 'review_list', 'review_detail', 'review_register', 'wishlist'] %}
+  {% set shop_active = ep in ['product_list', 'view_item_detail', 'product_register', 'review_list', 'review_detail', 'review_register'] %}
   {% set free_active = ep in ['giveaway_home', 'giveaway_detail', 'free_register'] %}
 
   <nav class="header-nav" aria-label="주 메뉴">
@@ -43,6 +43,10 @@
         </ul>
       </li>
       {% endfor %}
+
+      <li class="nav-item">
+        <a href="{{ url_for('wishlist') }}" class="nav-link{% if ep == 'wishlist' %} nav-link--active{% endif %}">위시리스트</a>
+      </li>
     </ul>
   </nav>
 

@@ -10,6 +10,14 @@ from requests.exceptions import RequestException
 from database import DBhandler
 
 app = Flask(__name__)
+
+# 상품 상태: DB 값 → 화면 표시 이름 (상품 등록·상세 필터와 같은 이름)
+PRODUCT_STATUS_LABELS = {
+    "new": "새 상품",
+    "like-new": "거의 새 것",
+    "used": "사용감 있음",
+}
+app.jinja_env.globals["PRODUCT_STATUS_LABELS"] = PRODUCT_STATUS_LABELS
 app.secret_key = os.environ.get("SECRET_KEY", "dev-secret-key")
 
 try:
@@ -113,8 +121,10 @@ def view_item_detail(name):
     img_path = data.get("img_path")
     # 예전 상품은 img_path 한 장만 있으므로 그것을 목록으로 사용
     images = [i for i in (data.get("images") or []) if i] or ([img_path] if img_path else [])
+    is_owner = logged_in and session.get("id") == data.get("seller_id")
     return render_template("product_detail.html", name=name, data=data, img_path=img_path,
-                           images=images, logged_in=logged_in, sold=bool(data.get("sold")))
+                           images=images, logged_in=logged_in, sold=bool(data.get("sold")),
+                           is_owner=is_owner)
 
 @app.route("/submit_item_post", methods=["POST"])
 def regist_product():
@@ -471,6 +481,7 @@ def review_detail(review_key):
     user_id = session.get("id")
     return render_template("review_detail.html", review=review,
                            helped=bool(user_id) and user_id in review["helpful_users"],
+                           is_owner=bool(user_id) and user_id == review.get("writer_id"),
                            date_text=make_date_text(review["created_at"]))
 @app.route("/reviews/<review_key>/helpful", methods=["POST"])
 def review_helpful(review_key):
@@ -796,7 +807,24 @@ def giveaway_detail():
     if free is None:
         return redirect(url_for("giveaway_home"))
 
-    return render_template("free_detail.html", free=free)
+    user_id = session.get("id")
+    is_owner = bool(user_id) and user_id == free.get("writer_id")
+    applied = bool(user_id) and user_id in free["applicants"]
+    remaining = max(free["product_quantity"] - len(free["applicants"]), 0)
+    return render_template("free_detail.html", free=free, is_owner=is_owner,
+                           applied=applied, remaining=remaining)
+
+@app.route("/giveaways/<free_key>/apply", methods=["POST"])
+def apply_free(free_key):
+    """나눔받기 신청: 로그인 필요, 작성자 본인 불가, 1인 1회, 수량이 남아 있을 때만"""
+    user_id = session.get("id")
+    if user_id is None:
+        return jsonify({"error": "Login required"}), 401
+    if DB is None:
+        return jsonify({"error": "DB unavailable"}), 503
+    result = DB.apply_free(free_key, user_id)
+    status = {"ok": 200, "not_found": 404, "owner": 403, "already": 409, "closed": 409}[result]
+    return jsonify({"result": result}), status
 
 @app.route("/buy_item/<name>", methods=["POST"])
 def buy_item(name):
@@ -805,6 +833,10 @@ def buy_item(name):
         return jsonify({"error": "Login required"}), 401
     if DB is None:
         return jsonify({"error": "DB unavailable"}), 503
+    # 판매자 본인은 자기 상품을 구매할 수 없음
+    item = DB.get_item_byname(name)
+    if isinstance(item, dict) and item.get("seller_id") == user_id:
+        return jsonify({"error": "Own item"}), 403
     result = DB.buy_item(name, user_id)
     if result == "not_found":
         return jsonify({"error": "Not found"}), 404
@@ -813,6 +845,42 @@ def buy_item(name):
     return jsonify({"sold": True})
 
   
+
+# ===== 게시글 삭제: 작성자 본인만 =====
+def delete_if_owner(owner_id, remove):
+    user_id = session.get("id")
+    if user_id is None:
+        return jsonify({"error": "Login required"}), 401
+    if owner_id is None:
+        return jsonify({"error": "Not found"}), 404
+    if owner_id != user_id:
+        return jsonify({"error": "Forbidden"}), 403
+    remove()
+    return jsonify({"deleted": True})
+
+@app.route("/products/<name>/delete", methods=["POST"])
+def delete_product(name):
+    if DB is None:
+        return jsonify({"error": "DB unavailable"}), 503
+    item = DB.get_item_byname(name)
+    owner = item.get("seller_id") if isinstance(item, dict) else None
+    return delete_if_owner(owner, lambda: DB.delete_item(name))
+
+@app.route("/reviews/<review_key>/delete", methods=["POST"])
+def delete_review(review_key):
+    if DB is None:
+        return jsonify({"error": "DB unavailable"}), 503
+    review = DB.get_review_bykey(review_key)
+    owner = review.get("writer_id") if review else None
+    return delete_if_owner(owner, lambda: DB.delete_review(review_key))
+
+@app.route("/giveaways/<free_key>/delete", methods=["POST"])
+def delete_free(free_key):
+    if DB is None:
+        return jsonify({"error": "DB unavailable"}), 503
+    free = DB.get_free(free_key)
+    owner = free.get("writer_id") if free else None
+    return delete_if_owner(owner, lambda: DB.delete_free(free_key))
 
 if __name__ == '__main__':
     app.run(debug=True)

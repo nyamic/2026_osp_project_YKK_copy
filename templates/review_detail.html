@@ -4,6 +4,7 @@
 
 <link rel="stylesheet" href="{{ url_for('static', filename='css/review_detail.css') }}">
 <script src="{{ url_for('static', filename='js/review_detail.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/delete_post.js') }}" defer></script>
 
 {% include 'common/header.html' %}
 
@@ -120,6 +121,14 @@
           <span class="helpful-text">도움이 돼요</span>
           <span class="helpful-count">{{ review.helpful_count }}</span>
         </button>
+
+        {% if is_owner %}
+        <button type="button" class="btn btn--delete"
+                data-delete-url="{{ url_for('delete_review', review_key=review.key) }}"
+                data-redirect="{{ url_for('review_list') }}">
+          삭제하기
+        </button>
+        {% endif %}
 
       </div>
 

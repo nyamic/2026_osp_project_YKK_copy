@@ -28,6 +28,8 @@ async function handleBuy() {
     } else if (res.status === 409) {
       alert("이미 판매된 상품입니다.");
       location.reload();
+    } else if (res.status === 403) {
+      alert("본인이 등록한 상품은 구매할 수 없습니다.");
     } else if (res.status === 401) {
       alert("로그인이 만료되었습니다. 다시 로그인해 주세요.");
     } else {
@@ -46,7 +48,8 @@ function goBack() {
   }
 }
 
-document.getElementById("buyBtn").addEventListener("click", handleBuy);
+// 내가 올린 상품이면 구매 버튼 대신 삭제 버튼이 있으므로, 있을 때만 연결
+document.getElementById("buyBtn")?.addEventListener("click", handleBuy);
 document.getElementById("backBtn").addEventListener("click", goBack);
 // 상품 사진 넘겨 보기 (등록할 때 올린 사진 목록 사용)
 (function () {
