@@ -123,12 +123,15 @@
 }
 
 /* 메뉴 목록 */
+/* 링크는 최대 2줄, 넘치면 옆 칸으로 (문구상점: 상품 목록·등록 | 리뷰 목록·등록) */
 .footer-group-list {
     list-style: none;
 
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
+    display: grid;
+    grid-template-rows: repeat(2, auto);
+    grid-auto-flow: column;
+    column-gap: 14px;
+    row-gap: 4px;
 }
 
 .footer-group-list a {

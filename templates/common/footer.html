@@ -14,25 +14,29 @@
   <nav class="footer-nav">
     <span class="footer-nav-title">바로가기</span>
 
+    <!-- 헤더 메뉴와 같은 구성: 문구상점 / 무료나눔 / 계정 -->
     <div class="footer-group">
-      <span class="footer-group-label">쇼핑</span>
+      <span class="footer-group-label" title="문구상점">상점</span>
       <ul class="footer-group-list">
-        <li><a href="{{ url_for('product_register') }}">상품 등록</a></li>
         <li><a href="{{ url_for('product_list') }}">상품 목록</a></li>
+        <li><a href="{{ url_for('product_register') }}">상품 등록</a></li>
+        <li><a href="{{ url_for('review_list') }}">리뷰 목록</a></li>
+        <li><a href="{{ url_for('review_register') }}">리뷰 등록</a></li>
       </ul>
     </div>
 
     <div class="footer-group">
-      <span class="footer-group-label">리뷰</span>
+      <span class="footer-group-label" title="무료나눔">나눔</span>
       <ul class="footer-group-list">
-        <li><a href="{{ url_for('review_register') }}">리뷰 쓰기</a></li>
-        <li><a href="{{ url_for('review_list') }}">리뷰 목록</a></li>
+        <li><a href="{{ url_for('giveaway_home') }}">나눔 목록</a></li>
+        <li><a href="{{ url_for('free_register') }}">나눔 등록</a></li>
       </ul>
     </div>
 
     <div class="footer-group">
       <span class="footer-group-label">계정</span>
       <ul class="footer-group-list">
+        <li><a href="{{ url_for('wishlist') }}">위시리스트</a></li>
         {% if session.get('id') %}
         <li><a href="{{ url_for('logout') }}">로그아웃</a></li>
         {% else %}
