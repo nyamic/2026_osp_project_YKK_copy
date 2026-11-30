@@ -6,9 +6,9 @@ import hashlib
 
 
 GIVEAWAY_STATUS_LABELS = {
-    "high": "상",
-    "middle": "중",
-    "low": "하",
+    "high": "새 상품",
+    "middle": "거의 새 것",
+    "low": "사용감 있음",
 }
 
 

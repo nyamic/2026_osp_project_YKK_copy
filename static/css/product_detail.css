@@ -446,3 +446,10 @@
   border: 1.5px solid #e3d8bd;
   border-radius: 16px;
 }
+/* 구매완료 등 비활성화된 구매하기 버튼 */
+.product-detail-page .product-detail-actions .btn--primary:disabled {
+  border-color: #d9d9d9;
+  background-color: #d9d9d9;
+  color: #888888;
+  cursor: default;
+}
