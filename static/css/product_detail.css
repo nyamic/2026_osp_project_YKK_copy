@@ -423,16 +423,16 @@
   display: none;
 }
 
-/* 삭제하기 버튼 (작성자 본인에게만 보임): 코랄색 테두리 */
+/* 삭제하기 버튼 (작성자 본인에게만 보임): 구매하기 버튼과 같은 코랄색 채움 */
 .product-detail-page .product-detail-actions .btn--delete {
   border: 1px solid var(--product-coral);
-  background-color: transparent;
-  color: var(--product-coral);
+  background-color: var(--product-coral);
+  color: #fff;
 }
 
 .product-detail-page .product-detail-actions .btn--delete:hover {
-  background-color: var(--product-coral);
-  color: #fff;
+  border-color: #f04449;
+  background-color: #f04449;
 }
 
 .product-detail-page .product-detail-actions .btn--delete:disabled {

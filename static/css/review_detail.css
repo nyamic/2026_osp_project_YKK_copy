@@ -423,16 +423,16 @@ font-size: 16px;
   color: #fff;
 }
 
-/* 삭제하기 버튼 (작성자 본인에게만 보임): 코랄색 테두리 */
+/* 삭제하기 버튼 (작성자 본인에게만 보임): 구매하기 버튼과 같은 코랄색 채움 */
 .review-detail-page .review-detail-actions .btn--delete {
   border: 1px solid var(--review-coral);
-  background-color: transparent;
-  color: var(--review-coral);
+  background-color: var(--review-coral);
+  color: #fff;
 }
 
 .review-detail-page .review-detail-actions .btn--delete:hover {
-  background-color: var(--review-coral);
-  color: #fff;
+  border-color: #f04449;
+  background-color: #f04449;
 }
 
 .review-detail-page .review-detail-actions .btn--delete:disabled {
