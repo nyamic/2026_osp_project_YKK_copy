@@ -1,96 +1,136 @@
-<!DOCTYPE html>
-<html lang="ko">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>위시리스트 | EWHA MARKET</title>
+  <link rel="stylesheet" href="/static/css/product_list.css" />  <!-- 실제 product css 파일명 -->
   <link rel="stylesheet" href="/static/css/wishlist.css" />
 </head>
 <body>
+  {% include 'common/header.html' %}
 
-    {% include 'common/header.html' %}
+  <main class="product-list-page">
+    <section class="product-list-section">
+      <div class="product-list-container">
 
-  <main class="product-page">
-    <!-- 장식 이미지 (좌/우) : 이미지 경로는 본인 파일에 맞게 수정 -->
-    <img class="deco deco-left-heart" src="images/deco-heart.png" alt="" />
-    <img class="deco deco-left-dash" src="images/deco-dash.png" alt="" />
-    <img class="deco deco-right-heart" src="images/deco-heart-spark.png" alt="" />
-    <img class="deco deco-right-wave" src="images/deco-wave.png" alt="" />
-
-    <div class="container">
-      {% if list_error %}
-        <div class="wishlist-empty">
-        <p class="wishlist-empty-desc ">{{ list_error }}</p>
-      </div>
-      {% elif wishlist_items %}
-      <div class="wishlist">
-        {% for product in wishlist_items %}
-        <div class="product-card">
-          <div class="product-image">
-            <a href="{{ url_for('view_item_detail', name=product.key) }}" class="product-link">
-              {% if product.img_path %}
-              <img
-                src="{{ url_for('static', filename='images/' ~ product.img_path) }}"
-                alt="{{ product.name }}"
-              >
-              {% else %}
-              <span class="product-image-placeholder">이미지 없음</span>
-              {% endif %}
-            </a>
-            <button type="button" class="like-button" data-name="{{ product.key }}" aria-label="{{ product.name }} 위시리스트에서 제거">
-              <img
-                class="like-icon"
-                src="{{ url_for('static', filename='images/heart_filled.svg') }}"
-                alt=""
-              >
-            </button>
+        <div class="product-filter">
+          <div class="filter-toolbar"><button type="button" class="filter-open-button" id="filterOpenButton">
+            <span>☷</span> 상세 필터
+          </button>
+          <select id="sortFilter" class="filter-select">
+            <option value="default">기본순</option>
+            <option value="wishlist">위시리스트 순</option>
+            <option value="latest">최신등록순</option>
+            <option value="price-low">낮은 가격 순</option>
+            <option value="price-high">높은 가격 순</option>
+          </select>
+          <select id="categoryFilter" class="filter-select">
+            <option value="all">전체 카테고리</option>
+            <option value="다이어리">다이어리</option>
+            <option value="노트">노트</option>
+            <option value="메모지">메모지</option>
+            <option value="필기구">필기구</option>
+            <option value="스티커">스티커</option>
+          </select>
           </div>
-
-          <a href="{{ url_for('view_item_detail', name=product.key) }}" class="product-link">
-            <div class="product-info">
-              <p class="product-name">{{ product.name }}</p>
-              <p class="product-price">₩ {{ '{:,}'.format(product.price) }}</p>
-            </div>
-          </a>
-          <p class="like-message"></p>
         </div>
-        {% endfor %}
+          <div class="filter-detail" id="filterDetail" hidden> <div class="filter-group">
+            <label class="filter-label" for="minPrice">가격 범위</label>
+            <div class="price-inputs">
+              <input type="number" id="minPrice" placeholder="최저 가격" value="0" min="0">
+              <span>~</span>
+              <input type="number" id="maxPrice" placeholder="최고 가격" min="0">
+              <span>원</span>
+              <span id="priceError" class="price-error">*숫자만 입력 가능합니다.</span>
+            </div> </div>
+          <div class="selected-filters" id="selectedFilters"></div>
+        </div>
+
+        {% if list_error %}
+        <div class="wishlist-empty">
+          <p class="wishlist-empty-desc">{{ list_error }}</p>
+        </div>
+
+        {% elif not wishlist_items %}
+          {% if filtered %}
+          <p class="product-list-message product-list-message--empty">조건에 맞는 상품이 없습니다.</p>
+          {% else %}
+          <div class="wishlist-empty">
+            <p class="wishlist-empty-title">위시리스트가 비어 있어요</p>
+            <p class="wishlist-empty-desc">마음에 드는 상품에 하트를 눌러 위시리스트를 채워보세요!</p>
+            <a href="{{ url_for('product_list') }}" class="wishlist-empty-btn">상품 보러 가기</a>
+          </div>
+          {% endif %}
+
+        {% else %}
+        <div class="product-list" id="wishlistResults">
+          {% for product in wishlist_items %}
+          <div class="product-card{% if product.sold %} product-card--sold{% endif %}">
+            <div class="product-image">
+              <a href="{{ url_for('view_item_detail', name=product.key) }}" class="product-link">
+                {% if product.sold %}<span class="sold-badge">판매완료</span>{% endif %}
+                {% if product.img_path %}
+                <img src="{{ url_for('static', filename='images/' ~ product.img_path) }}" alt="{{ product.name }}">
+                {% else %}
+                <span class="product-image-placeholder">이미지 없음</span>
+                {% endif %}
+              </a>
+              <button type="button" class="like-button" data-product-name="{{ product.name }}" aria-label="{{ product.name }} 좋아요">
+                <img class="like-icon" src="{{ url_for('static', filename='images/heart_filled.svg') }}" alt="">
+              </button>
+            </div>
+
+            <a href="{{ url_for('view_item_detail', name=product.key) }}" class="product-link">
+              <div class="product-info">
+                <p class="product-name">{{ product.name }}</p>
+                <p class="product-price">₩ {{ '{:,}'.format(product.price) }}</p>
+              </div>
+            </a>
+            <p class="like-message"></p>
+          </div>
+          {% endfor %}
+
+          {# 페이지네이션 위치 고정용 빈 칸 #}
+          {% for _ in range(per_page - wishlist_items|length) %}
+          <div class="product-card product-card--placeholder" aria-hidden="true">
+            <div class="product-image"></div>
+            <div class="product-info">
+              <p class="product-name">&nbsp;</p>
+              <p class="product-price">&nbsp;</p>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+
+        {% if total_pages > 1 %}
+            {% set start_page = [1, [page - 2, total_pages - 4]|min]|max %}
+            {% set end_page = [total_pages, start_page + 4]|min %}
+            <nav class="product-pagination" aria-label="위시리스트 페이지 이동">
+              {% if page > 1 %}
+              <a href="{{ url_for('wishlist', page=page - 1) }}" class="pagination-item pagination-button" aria-label="이전">&lt;</a>
+              {% else %}
+              <span class="pagination-item pagination-button is-disabled" aria-disabled="true">&lt;</span>
+              {% endif %}
+
+              {% for number in range(start_page, end_page + 1) %}
+              <a href="{{ url_for('wishlist', page=number) }}"
+                class="pagination-item{% if number == page %} pagination-active{% endif %}"
+                {% if number == page %}aria-current="page"{% endif %}>{{ number }}</a>
+              {% endfor %}
+
+              {% if page < total_pages %}
+              <a href="{{ url_for('wishlist', page=page + 1) }}" class="pagination-item pagination-button" aria-label="다음">&gt;</a>
+              {% else %}
+              <span class="pagination-item pagination-button is-disabled" aria-disabled="true">&gt;</span>
+              {% endif %}
+            </nav>
+            {% endif %}
+        {% endif %}
+
       </div>
-
-      <!-- 페이지네이션 -->
-            {% if total_pages > 1 %}
-      <nav class="pagination" aria-label="위시리스트 페이지 이동">
-        {% if page > 1 %}
-        <a href="{{ url_for('wishlist', page=page - 1) }}" class="page-btn arrow" aria-label="이전">&lt;</a>
-        {% endif %}
-
-        {% for number in range([1, page - 2]|max, [total_pages, page + 2]|min + 1) %}
-        <a
-          href="{{ url_for('wishlist', page=number) }}"
-          class="page-btn{% if number == page %} active{% endif %}"
-          {% if number == page %}aria-current="page"{% endif %}
-        >{{ number }}</a>
-        {% endfor %}
-
-        {% if page < total_pages %}
-        <a href="{{ url_for('wishlist', page=page + 1) }}" class="page-btn arrow" aria-label="다음">&gt;</a>
-        {% endif %}
-      </nav>
-      {% endif %}
-
-      {% else %}
-      <div class="wishlist-empty">
-      <p class="wishlist-empty-title">위시리스트가 비어 있어요</p>
-      <p class="wishlist-empty-desc">마음에 드는 상품에 하트를 눌러 위시리스트를 채워보세요!</p>
-      <a href="{{ url_for('product_list') }}" class="wishlist-empty-btn">상품 보러 가기</a>
-    </div> 
-  {% endif %}
-
-    </div>
+    </section>
   </main>
+
   {% include 'common/footer.html' %}
   <script src="{{ url_for('static', filename='js/product_like.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/product_filter.js') }}" defer></script>
 </body>
-
-
-</html>
