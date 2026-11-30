@@ -3,6 +3,8 @@ import time
 import pyrebase
 import json
 import hashlib
+from urllib.parse import quote
+import requests
 
 
 GIVEAWAY_STATUS_LABELS = {
@@ -18,12 +20,29 @@ def giveaway_images(value):
     return [value] if value else []
 
 
+def giveaway_applicants(item):
+    """예전 신청 시각 문자열은 기존 수량 반영을 유지하도록 승인으로 취급한다."""
+    applicants = {}
+    for user_id, value in (item.get("applicants") or {}).items():
+        if isinstance(value, str):
+            applicants[user_id] = {"status": "approved", "applied_at": value}
+        elif isinstance(value, dict):
+            applicants[user_id] = dict(value)
+    return applicants
+
+
+def giveaway_remaining(item, applicants):
+    approved = sum(value.get("status") == "approved" for value in applicants.values())
+    return max(int(item.get("productQuantity", 0) or 0) - approved, 0)
+
+
 class DBhandler:
     def __init__(self):
         with open('./authentication/firebase_auth.json') as f:
             config = json.load(f)
         firebase = pyrebase.initialize_app(config)
         self.db = firebase.database()
+        self.database_url = config["databaseURL"].rstrip("/")
     
     def insert_item(self, name, data, img_paths):
         # img_paths: 저장한 사진 파일명 목록. 목록 화면은 첫 장(img_path)을, 상세 화면은 전체(images)를 사용
@@ -315,6 +334,7 @@ class DBhandler:
             return None
         images = giveaway_images(item.get("freeImage"))
         status = str(item.get("productStatus") or "").strip()
+        applicants = giveaway_applicants(item)
         return {
             "key": key,
             "writer_id": item.get("writerId", ""),
@@ -327,26 +347,61 @@ class DBhandler:
             "product_description": item.get("productDescription", ""),
             "img_path": images[0] if images else "",
             "images": images,
-            # 나눔 신청자: giveaway/{key}/applicants/{사용자} = 신청 시각
-            "applicants": list((item.get("applicants") or {}).keys()),
+            "applicants": applicants,
+            "remaining": giveaway_remaining(item, applicants),
         }
 
     def apply_free(self, key, user_id):
-        """나눔 신청 저장. 결과: ok / not_found / owner / already / closed"""
-        item = self.db.child("giveaway").child(key).get().val()
-        if not isinstance(item, dict):
-            return "not_found"
-        if item.get("writerId") == user_id:
-            return "owner"
-        applicants = item.get("applicants") or {}
-        if user_id in applicants:
-            return "already"
-        quantity = int(item.get("productQuantity", 0) or 0)
-        if len(applicants) >= quantity:
-            return "closed"
-        self.db.child("giveaway").child(key).child("applicants").child(user_id).set(
-            datetime.now().strftime("%Y-%m-%d %H:%M"))
-        return "ok"
+        return self._update_free_application(key, user_id)
+
+    def approve_free(self, key, owner_id, applicant_id):
+        return self._update_free_application(key, owner_id, applicant_id)
+
+    def _update_free_application(self, key, actor_id, applicant_id=None):
+        """ETag 조건부 저장으로 동시에 신청·승인해도 기록과 수량을 보존한다."""
+        url = f"{self.database_url}/giveaway/{quote(key, safe='')}.json"
+        for _ in range(5):
+            response = requests.get(url, headers={"X-Firebase-ETag": "true"}, timeout=10)
+            response.raise_for_status()
+            item = response.json()
+            if not isinstance(item, dict):
+                return "not_found"
+            applicants = giveaway_applicants(item)
+            if applicant_id is None:
+                if item.get("writerId") == actor_id:
+                    return "owner"
+                if actor_id in applicants:
+                    return "already"
+                if giveaway_remaining(item, applicants) == 0:
+                    return "closed"
+                applicants[actor_id] = {
+                    "status": "pending",
+                    "applied_at": datetime.now().strftime("%Y-%m-%d %H:%M"),
+                }
+            else:
+                if item.get("writerId") != actor_id:
+                    return "forbidden"
+                application = applicants.get(applicant_id)
+                if application is None:
+                    return "not_found"
+                if application.get("status") == "approved":
+                    return "already"
+                if application.get("status") != "pending":
+                    return "invalid"
+                if giveaway_remaining(item, applicants) == 0:
+                    return "closed"
+                application["status"] = "approved"
+                application["approved_at"] = datetime.now().strftime("%Y-%m-%d %H:%M")
+            item["applicants"] = applicants
+            etag = response.headers.get("ETag")
+            if not etag:
+                raise requests.RequestException("Firebase ETag missing")
+            saved = requests.put(url, headers={"if-match": etag}, json=item, timeout=10)
+            if saved.status_code == 412:
+                continue
+            saved.raise_for_status()
+            return "ok"
+        return "busy"
 
     # ===== 게시글 삭제 (작성자 확인은 app.py에서) =====
     def delete_item(self, name):

@@ -1,6 +1,50 @@
 @import url("https://fonts.googleapis.com/css2?family=Sunflower:wght@300&display=swap");
 @import url("jeju-gothic.css");
 
+.product-detail-page .seller-applicants {
+  flex: 1;
+  min-width: 0;
+}
+
+.product-detail-page .application-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 0;
+  border-bottom: 1px solid #e3d8bd;
+}
+
+.product-detail-page .application-user {
+  overflow-wrap: anywhere;
+}
+
+.product-detail-page .application-state,
+.product-detail-page .application-note {
+  color: #665f53;
+  font-size: 13px;
+}
+
+.product-detail-page .application-note {
+  margin-top: 12px;
+}
+
+.product-detail-page .approve-button {
+  margin-left: auto;
+  padding: 6px 12px;
+  border: 1px solid var(--product-coral);
+  border-radius: 8px;
+  background: var(--product-coral);
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+
+.product-detail-page .approve-button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
 /* 무료나눔 상품 상세 페이지 */
 .product-detail-page {
   --product-bg: #fff9e8;
