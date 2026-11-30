@@ -528,12 +528,13 @@ def review_helpful(review_key):
     count, helped = result
     return jsonify({"helpful_count": count, "helped": helped})
 
-@app.route("/reviews/register")
+@app.route("/reviews/register", methods=["GET"])
 def review_register():
     if session.get("id") is None:
         return LOGIN_REQUIRED_MESSAGE, 401
-    return render_template("review_register.html", writer_id=session["id"])
-
+    product_name = request.args.get("productName", "").strip()
+    is_product_selected = bool(product_name)
+    return render_template("review_register.html", writer_id=session["id"], product_name=product_name, is_product_selected=is_product_selected)
 @app.route("/giveaways/register")
 def free_register():
     if session.get("id") is None:

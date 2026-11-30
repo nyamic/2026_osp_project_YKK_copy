@@ -196,6 +196,12 @@
   overflow-y: auto;
 }
 
+.review-register-page #review-product-name[readonly] {
+    background-color: #f5eedc;
+    color: #7a6a64;
+    cursor: default;
+}
+
 /* 평점 */
 .review-register-page .rating-input {
   display: flex;

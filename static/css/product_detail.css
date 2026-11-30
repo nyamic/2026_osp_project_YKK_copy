@@ -283,6 +283,18 @@
   cursor: not-allowed;
 }
 
+/*리뷰 등록 버튼*/
+.product-detail-page .btn--review {
+    border: 1px solid var(--product-yellow);
+    background-color: var(--product-yellow);
+    color: var(--product-text);
+}
+
+.product-detail-page .btn--review:hover {
+    background-color: #ffdf5c;
+    border-color: #ffdf5c;
+}
+
 /* 뒤로가기 버튼 */
 .product-detail-page .product-detail-actions .btn--secondary {
   border: 1px solid #786c60;
