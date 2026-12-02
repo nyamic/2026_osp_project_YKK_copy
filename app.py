@@ -755,10 +755,13 @@ def giveaway_detail():
 
     user_id = session.get("id")
     is_owner = bool(user_id) and user_id == free.get("writer_id")
-    applied = bool(user_id) and user_id in free["applicants"]
-    remaining = max(free["product_quantity"] - len(free["applicants"]), 0)
+    application = free["applicants"].get(user_id, {})
+    application_status = application.get("status", "")
+    remaining = free["remaining"]
+    pending_count = sum(a.get("status") == "pending" for a in free["applicants"].values())
     return render_template("free_detail.html", free=free, is_owner=is_owner,
-                           applied=applied, remaining=remaining)
+                           application_status=application_status, remaining=remaining,
+                           pending_count=pending_count)
 
 @app.route("/giveaways/<free_key>/apply", methods=["POST"])
 def apply_free(free_key):
@@ -768,8 +771,36 @@ def apply_free(free_key):
         return jsonify({"error": "Login required"}), 401
     if DB is None:
         return jsonify({"error": "DB unavailable"}), 503
-    result = DB.apply_free(free_key, user_id)
-    status = {"ok": 200, "not_found": 404, "owner": 403, "already": 409, "closed": 409}[result]
+    try:
+        result = DB.apply_free(free_key, user_id)
+    except RequestException:
+        app.logger.exception("나눔 신청 저장 실패")
+        return jsonify({"result": "unavailable"}), 503
+    status = {"ok": 200, "not_found": 404, "owner": 403, "already": 409,
+              "closed": 409, "busy": 503}[result]
+    return jsonify({"result": result}), status
+
+
+@app.route("/giveaways/<free_key>/approve", methods=["POST"])
+def approve_free(free_key):
+    user_id = session.get("id")
+    if user_id is None:
+        return jsonify({"error": "Login required"}), 401
+    if DB is None:
+        return jsonify({"result": "unavailable"}), 503
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify({"result": "invalid"}), 400
+    applicant_id = data.get("applicant_id")
+    if not isinstance(applicant_id, str) or not re.fullmatch(ID_PATTERN, applicant_id):
+        return jsonify({"result": "invalid"}), 400
+    try:
+        result = DB.approve_free(free_key, user_id, applicant_id)
+    except RequestException:
+        app.logger.exception("나눔 승인 저장 실패")
+        return jsonify({"result": "unavailable"}), 503
+    status = {"ok": 200, "not_found": 404, "forbidden": 403, "already": 409,
+              "closed": 409, "invalid": 400, "busy": 503}[result]
     return jsonify({"result": result}), status
 
 @app.route("/buy_item/<name>", methods=["POST"])
