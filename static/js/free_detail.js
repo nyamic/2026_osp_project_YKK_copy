@@ -54,7 +54,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 const data = await res.json().catch(() => ({}));
 
                 if (res.ok) {
-                    alert("나눔 신청이 완료되었습니다!");
+                    alert("신청이 접수되었습니다. 글쓴이가 승인하면 나눔이 확정됩니다.");
                     location.reload(); // 남은 수량과 버튼 상태 갱신
                     return;
                 }
@@ -82,6 +82,50 @@ document.addEventListener("DOMContentLoaded", function () {
             shareButton.disabled = false;
         });
     }
+
+    // ===== 작성자 승인 =====
+    let approving = false;
+    const approvalButtons = document.querySelectorAll("[data-approve-url]");
+    approvalButtons.forEach((button) => {
+        button.addEventListener("click", async () => {
+            if (approving) return;
+            if (!confirm(`@${button.dataset.applicantId} 님의 나눔 신청을 승인할까요?`)) return;
+            approving = true;
+            approvalButtons.forEach((item) => { item.disabled = true; });
+            try {
+                const res = await fetch(button.dataset.approveUrl, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ applicant_id: button.dataset.applicantId }),
+                });
+                const data = await res.json().catch(() => ({}));
+                if (res.ok) {
+                    alert("승인되었습니다. 남은 수량이 반영됩니다.");
+                    location.reload();
+                } else if (res.status === 401) {
+                    alert("다시 로그인해 주세요.");
+                    const back = encodeURIComponent(location.pathname + location.search);
+                    location.href = `/login?redirect=${back}`;
+                } else if (res.status === 403) {
+                    alert("글쓴이만 승인할 수 있습니다.");
+                } else if (data.result === "already" || data.result === "closed" || res.status === 404) {
+                    const messages = {
+                        already: "이미 승인된 신청입니다.",
+                        closed: "수량이 모두 배정되어 승인할 수 없습니다.",
+                    };
+                    alert(messages[data.result] || "게시글이나 신청을 찾을 수 없습니다.");
+                    location.reload();
+                } else {
+                    alert("승인 처리에 실패했습니다. 새로고침으로 상태를 확인한 후 다시 시도해 주세요.");
+                }
+            } catch (error) {
+                alert("연결을 확인해 주세요. 새로고침으로 승인 상태를 확인한 후 다시 시도해 주세요.");
+            } finally {
+                approving = false;
+                approvalButtons.forEach((item) => { item.disabled = false; });
+            }
+        });
+    });
 
     // ===== 뒤로가기 버튼 =====
     const backButton = document.querySelector(".product-detail-actions .btn--secondary");

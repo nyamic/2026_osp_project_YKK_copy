@@ -506,7 +506,7 @@ def review_register():
 def free_register():
     if session.get("id") is None:
         return LOGIN_REQUIRED_MESSAGE, 401
-    return render_template("free_register.html", writer_id=session["id"])
+    return render_template("free_register.html", today=datetime.now().date().isoformat(), writer_id=session["id"])
 
 @app.route("/regist/review", methods=["POST"])
 def regist_review():
@@ -588,6 +588,7 @@ def wishlist():
     user_id = session.get("id")
     if user_id is None:
         return LOGIN_REQUIRED_MESSAGE, 401
+
     wishlist_items = []
     list_error = None
 
@@ -595,27 +596,80 @@ def wishlist():
         list_error = "DB 설정이 없어 상품 목록을 불러올 수 없습니다."
     else:
         try:
-            wishlist_items = DB.get_wishlist_items(user_id)
-        except RequestException:
-            app.logger.exception("위시리스트 조회 실패")
-            list_error = (
-                "상품 목록을 불러오지 못했습니다. "
-                "잠시 후 다시 시도해 주세요."
-            )
+            wishlist_items = DB.get_wishlist_items(user_id)      # products → wishlist_items
+            heart_counts = DB.get_heart_counts()
 
-    # 한 페이지에 상품 6개 표시
+            for product in wishlist_items:                        # products → wishlist_items
+                product["like_count"] = heart_counts.get(product["name"], 0)
+
+            # 필터링
+            category = request.args.get("category", "all")
+            min_price = request.args.get("min_price", "0")
+            max_price = request.args.get("max_price", "")
+            conditions = request.args.getlist("condition")
+            locations = request.args.getlist("location")
+
+            if "condition" not in request.args:
+                conditions = ["new", "like-new", "used"]
+            if "location" not in request.args:
+                locations = ["ecc", "학관", "아산공학관"]
+            if "__none__" in conditions:
+                conditions = []
+            if "__none__" in locations:
+                locations = []
+            min_price = parse_price(min_price, 0)
+            max_price = parse_price(max_price)
+
+            filtered_products = []
+
+            for product in wishlist_items:                        # products → wishlist_items
+                if category != "all" and product["category"] != category:
+                    continue
+                price = product["price"]
+                if price < min_price:
+                    continue
+                if max_price is not None and price > max_price:
+                    continue
+                if product["status"] not in conditions:
+                    continue
+                address = product["address"].lower()
+                if not any(location.lower() in address for location in locations):
+                    continue
+                filtered_products.append(product)
+
+            # 정렬
+            sort_type = request.args.get("sort", "default")
+
+            if sort_type == "wishlist":
+                filtered_products.sort(key=lambda p: p["like_count"], reverse=True)
+            elif sort_type == "latest":
+                filtered_products.sort(key=lambda p: p["created_at"], reverse=True)
+            elif sort_type == "price-low":
+                filtered_products.sort(key=lambda p: p["price"])
+            elif sort_type == "price-high":
+                filtered_products.sort(key=lambda p: p["price"], reverse=True)
+
+            wishlist_items = filtered_products                    # products → wishlist_items
+        except RequestException:
+            app.logger.exception("상품 목록 조회 실패")
+            list_error = "상품 목록을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요."
+            wishlist_items = []
+
+    # ↓ else 밖으로 내어쓰기
     per_page = 6
     total_pages = (len(wishlist_items) + per_page - 1) // per_page
 
-    # 잘못된 페이지 번호는 유효한 범위로 조정
     page = request.args.get("page", default=1, type=int)
     page = min(max(page, 1), max(total_pages, 1))
-
     start = (page - 1) * per_page
+
+    filtered = bool(set(request.args) - {"page", "sort"})
 
     return render_template(
         "wishlist.html",
-        wishlist_items=wishlist_items[start:start + per_page],
+        wishlist_items=wishlist_items[start:start + per_page],   # 이제 원래 코드 그대로 맞아요
+        per_page=per_page,
+        filtered=filtered,
         page=page,
         total_pages=total_pages,
         list_error=list_error,
@@ -699,7 +753,7 @@ def free_submit_post():
         </script>
         """
 
-    if product_status not in ["high", "middle", "low"]:
+    if product_status not in ["new", "like-new", "used"]:
         return """
         <script>
             alert("올바른 물품 상태를 선택해주세요.");
@@ -755,10 +809,13 @@ def giveaway_detail():
 
     user_id = session.get("id")
     is_owner = bool(user_id) and user_id == free.get("writer_id")
-    applied = bool(user_id) and user_id in free["applicants"]
-    remaining = max(free["product_quantity"] - len(free["applicants"]), 0)
+    application = free["applicants"].get(user_id, {})
+    application_status = application.get("status", "")
+    remaining = free["remaining"]
+    pending_count = sum(a.get("status") == "pending" for a in free["applicants"].values())
     return render_template("free_detail.html", free=free, is_owner=is_owner,
-                           applied=applied, remaining=remaining)
+                           application_status=application_status, remaining=remaining,
+                           pending_count=pending_count)
 
 @app.route("/giveaways/<free_key>/apply", methods=["POST"])
 def apply_free(free_key):
@@ -768,8 +825,36 @@ def apply_free(free_key):
         return jsonify({"error": "Login required"}), 401
     if DB is None:
         return jsonify({"error": "DB unavailable"}), 503
-    result = DB.apply_free(free_key, user_id)
-    status = {"ok": 200, "not_found": 404, "owner": 403, "already": 409, "closed": 409}[result]
+    try:
+        result = DB.apply_free(free_key, user_id)
+    except RequestException:
+        app.logger.exception("나눔 신청 저장 실패")
+        return jsonify({"result": "unavailable"}), 503
+    status = {"ok": 200, "not_found": 404, "owner": 403, "already": 409,
+              "closed": 409, "busy": 503}[result]
+    return jsonify({"result": result}), status
+
+
+@app.route("/giveaways/<free_key>/approve", methods=["POST"])
+def approve_free(free_key):
+    user_id = session.get("id")
+    if user_id is None:
+        return jsonify({"error": "Login required"}), 401
+    if DB is None:
+        return jsonify({"result": "unavailable"}), 503
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify({"result": "invalid"}), 400
+    applicant_id = data.get("applicant_id")
+    if not isinstance(applicant_id, str) or not re.fullmatch(ID_PATTERN, applicant_id):
+        return jsonify({"result": "invalid"}), 400
+    try:
+        result = DB.approve_free(free_key, user_id, applicant_id)
+    except RequestException:
+        app.logger.exception("나눔 승인 저장 실패")
+        return jsonify({"result": "unavailable"}), 503
+    status = {"ok": 200, "not_found": 404, "forbidden": 403, "already": 409,
+              "closed": 409, "invalid": 400, "busy": 503}[result]
     return jsonify({"result": result}), status
 
 @app.route("/buy_item/<name>", methods=["POST"])

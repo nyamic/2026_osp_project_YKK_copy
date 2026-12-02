@@ -1,111 +1,6 @@
-@import url("https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Sunflower:wght@300&display=swap");
-@import url("https://fonts.googleapis.com/css2?family=Sunflower:wght@300&display=swap");
-
-/* ===== 기본 설정 ===== */
-:root {
-  --bg: #fff9e8;          /* 배경 크림색 */
-  --yellow: #ffe98a;      /* 포인트 노랑 */
-  --red: #ff514f;         /* 포인트 빨강 */
-  --text: #38251f;        /* 글자색 */
-  --border: #2b1d0e;
-}
-
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
-
-body {
-  background-color: var(--bg);
-  color: var(--text);
-  font-family: "Gowun Dodum", "Malgun Gothic", sans-serif;
-  font-weight: 400;
-  line-height: 1.5;
-}
-
-a {
-  color: inherit;
-  text-decoration: none;
-}
-
-ul {
-  list-style: none;
-}
-
-/* ===== 레이아웃 ===== */
-.product-page {
-  position: relative;
-  padding: 150px 0 12px;     /* 위아래 여백 줄여서 푸터가 한 화면에 들어오게 */
-}
-
-.container {
-  width: 688px;            /* 카드 3개(200px) + 간격(44px x 2) */
-  margin: 0 auto;
-}
-
-/* ===== 상품 그리드 ===== */
-.wishlist {
-  display: grid;
-  grid-template-columns: repeat(3, 200px);   /* 카드 폭을 줄여 세로로 길어 보이게 */
-  column-gap: 55px;
-  row-gap: 50px;            /* 박스 14px x 2 = 28px 빼고 실제 간격 12px */
-}
-
-/* ===== 상품 카드 ===== */
-.product-card {
-  position: relative;
-}
-
-/* 노란 박스: 카드 전체 뒤에 한 번만 */
-.product-card::before {
-  content: "";
-  position: absolute;
-  inset: -14px;
-  background: url("/static/images/product_box.png") no-repeat center / 100% 100%;
-  z-index: 0;
-}
-
-.product-card > * {
-  position: relative;
-  z-index: 1;
-}
-
-.product-link {
-  display: block;
-}
-
-.product-image {
-  width: 200px;
-  height: 126px;
-  overflow: hidden;
-  background: #fff;
-  border: 1px solid #555;
-}
-
-.product-image > .product-link,
-.product-image > .product-link img {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-.product-image > .product-link img {
-  object-fit: contain;
-}
-
-.product-image-placeholder {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  width: 100%;
-  height: 100%;
-  font-size: 13px;
-  color: #888;
-}
 
 /* 하트 버튼: 이미지 오른쪽 위 */
-.like-button {
+.product-list-page .like-button {
   position: absolute;
   top: 6px;
   right: 6px;
@@ -118,130 +13,91 @@ ul {
   cursor: pointer;
 }
 
-.like-icon {
+.product-list-page .like-icon {
   display: block;
   width: 100%;
   height: 100%;
 }
 
-.product-name {
-  margin-top: 5px;
-  font-size: 15px;
-  line-height: 1.3;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.product-price {
-  margin-top: 2px;
-  font-size: 14px;
-  color: #3a2a18;
-}
-
-.like-message {
+.product-list-page .like-message {
   margin-top: 2px;
   font-size: 12px;
-  color: var(--red);
-}
-/* ===== 페이지네이션 ===== */
-.pagination {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 6px;
-  margin-top: 50px;         
+  color: #ff514f;
 }
 
-.page-btn {
-  display: flex;
-  justify-content: center;
+/* 페이지네이션 (링크/비활성 span 공통) */
+.product-list-page .product-pagination .pagination-item {
+  display: inline-flex;
   align-items: center;
-  width: 43px;
-  height: 43px;
+  justify-content: center;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
-  font-size: 15px;
-  transition: background 0.2s;
+  background-color: var(--product-bg);
+  color: var(--product-text);
+  font-size: 16px;
+  text-decoration: none;
 }
 
-.page-btn.arrow {
-  background: var(--yellow);
+.product-list-page .product-pagination .pagination-item.pagination-button {
+  background-color: var(--product-yellow);
 }
 
-.page-btn:hover {
-  background: var(--yellow);
+.product-list-page .product-pagination .pagination-item.pagination-active {
+  background-color: var(--product-coral);
+  color: var(--product-white);
 }
 
-.page-btn.active {
-  background: var(--red);
-  color: #fff;
+/* 이동할 수 없는 화살표: 자리는 유지하고 흐리게 */
+.product-list-page .product-pagination .pagination-item.is-disabled {
+  opacity: 0.45;
+  cursor: default;
+  pointer-events: none;
 }
 
+@media (hover: hover) {
+  .product-list-page .product-pagination .pagination-item:not(.pagination-active):not(.is-disabled):hover {
+    background-color: var(--product-yellow);
+  }
+}
+
+@media (max-width: 479px) {
+  .product-list-page .product-pagination .pagination-item {
+    flex-basis: 38px;
+    width: 38px;
+    height: 38px;
+  }
+}
+
+/* 위시리스트 비어 있을 때 */
 .wishlist-empty {
   text-align: center;
   padding: 120px 0;
 }
 
 .wishlist-empty-title {
-  font-size: 22px;
-  font-weight: 600;
   margin-bottom: 8px;
-
   color: var(--product-text);
   font-family: "Gowun Dodum", "Malgun Gothic", sans-serif;
+  font-size: 22px;
+  font-weight: 600;
   line-height: 1.5;
 }
 
 .wishlist-empty-desc {
+  margin-bottom: 24px;
   color: #636363;
   font-family: "Gowun Dodum", "Malgun Gothic", sans-serif;
   line-height: 1.5;
-  margin-bottom: 24px;
 }
 
 .wishlist-empty-btn {
   display: inline-block;
   padding: 7px 24px;
-  font-family: "Sunflower", "Malgun Gothic", sans-serif;
   border-radius: 20px;
-  background: #ff514f; /* 프로젝트 포인트 색으로 변경 */
+  background: #ff514f;
   color: #fff;
+  font-family: "Sunflower", "Malgun Gothic", sans-serif;
   text-decoration: none;
-}
-
-/* ===== 반응형 ===== */
-@media (max-width: 767px) {
-  .container { width: 90%; }
-
-  .product-page {
-    padding-top: 80px;
-  }
-
-  /* minmax(0, 1fr): 긴 상품명 때문에 칸이 화면 밖으로 늘어나지 않게 */
-  .wishlist {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 40px;   /* 카드 뒤 노란 박스(-14px)끼리 겹치지 않게 */
-    row-gap: 48px;
-  }
-
-  .product-image {
-    width: 100%;
-    height: auto;
-    aspect-ratio: 200 / 126;
-  }
-
-}
-/* 작은 모바일 */
-@media (max-width: 479px) {
-  .product-page {
-    padding-top: 56px;
-  }
-
-  .container {
-    width: calc(100% - 40px);
-  }
-
-  .wishlist {
-    column-gap: 32px;
-  }
 }
