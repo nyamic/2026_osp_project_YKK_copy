@@ -135,6 +135,8 @@ class DBhandler:
             })
 
         return products
+
+    
     def get_wishlist_items(self, user_id):
         # 이 사용자가 하트를 누른 기록: {상품이름: {"liked": True/False}}
         hearts = self.db.child("heart").child(str(user_id)).get().val() or {}
@@ -161,6 +163,10 @@ class DBhandler:
                 "price": int(item.get("price", 0) or 0),
                 "img_path": item.get("img_path") or "",
                 "sold": bool(item.get("sold")),
+                "category": item.get("category") or "",
+                "status": item.get("status") or "",
+                "address": item.get("address") or "",
+                "created_at": item.get("created_at") or "",
             })
 
         return products
