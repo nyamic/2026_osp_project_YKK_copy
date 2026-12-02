@@ -277,7 +277,7 @@ class DBhandler:
         weekdays = "월화수목금토일"
         giveaways = []
 
-        for key, item in sorted(records.items()):
+        for key, item in sorted(records.items(), reverse=True):
             if not isinstance(item, dict):
                 continue
 

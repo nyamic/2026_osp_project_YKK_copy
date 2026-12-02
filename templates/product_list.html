@@ -122,6 +122,14 @@
               <div class="product-info">
                 <p class="product-name">{{ product.name }}</p>
                 <p class="product-price">₩ {{ '{:,}'.format(product.price) }}</p>
+                <div class="product-meta">
+                  <span class="product-condition">
+                    {{ PRODUCT_STATUS_LABELS.get(product.status, product.status) or '상태 미입력' }}
+                  </span>
+                  <span class="product-location">
+                    {{ product.address or '거래 위치 미입력' }}
+                  </span>
+                </div>
               </div>
             </a>
             <p class="like-message"></p>
