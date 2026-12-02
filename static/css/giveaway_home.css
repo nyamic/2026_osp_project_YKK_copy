@@ -95,11 +95,26 @@
   overflow-wrap: anywhere;
 }
 
+.giveaway-page .giveaway-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin-top: 8px;
+  color: #665f53;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
 .giveaway-page .giveaway-condition {
-  margin-top: 2px;
-  font-family: "Sunflower", "Malgun Gothic", sans-serif;
-  font-size: 17px;
-  font-weight: 300;
+  padding: 2px 8px;
+  border: 1px solid #e3d8bd;
+  border-radius: 6px;
+  background-color: #fff9e8;
+}
+
+.giveaway-page .giveaway-location {
+  overflow-wrap: anywhere;
 }
 
 /* 페이지 번호: 데이터 연결 전에는 비활성 상태 */
@@ -153,8 +168,7 @@
     font-size: 17px;
   }
 
-  .giveaway-page .giveaway-schedule,
-  .giveaway-page .giveaway-condition {
+  .giveaway-page .giveaway-schedule {
     font-size: 15px;
   }
 }
