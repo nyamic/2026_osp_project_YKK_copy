@@ -644,8 +644,6 @@ def wishlist():
 
             if "condition" not in request.args:
                 conditions = ["new", "like-new", "used"]
-            if "location" not in request.args:
-                locations = ["ecc", "학관", "아산공학관"]
             if "__none__" in conditions:
                 conditions = []
             if "__none__" in locations:
@@ -665,9 +663,10 @@ def wishlist():
                     continue
                 if product["status"] not in conditions:
                     continue
-                address = product["address"].lower()
-                if not any(location.lower() in address for location in locations):
-                    continue
+                if "location" in request.args:
+                    address = product["address"].lower()
+                    if not any(location.lower() in address for location in locations):
+                        continue
                 filtered_products.append(product)
 
             # 정렬
