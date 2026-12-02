@@ -8,9 +8,9 @@ import requests
 
 
 GIVEAWAY_STATUS_LABELS = {
-    "high": "상",
-    "middle": "중",
-    "low": "하",
+    "new": "새 상품",
+    "like-new": "거의 새 것",
+    "used": "사용감 있음",
 }
 
 

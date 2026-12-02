@@ -506,7 +506,7 @@ def review_register():
 def free_register():
     if session.get("id") is None:
         return LOGIN_REQUIRED_MESSAGE, 401
-    return render_template("free_register.html", writer_id=session["id"])
+    return render_template("free_register.html", today=datetime.now().date().isoformat(), writer_id=session["id"])
 
 @app.route("/regist/review", methods=["POST"])
 def regist_review():
@@ -753,7 +753,7 @@ def free_submit_post():
         </script>
         """
 
-    if product_status not in ["high", "middle", "low"]:
+    if product_status not in ["new", "like-new", "used"]:
         return """
         <script>
             alert("올바른 물품 상태를 선택해주세요.");

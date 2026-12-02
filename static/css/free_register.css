@@ -271,27 +271,36 @@
 }
 
 .free-register-page .quantity-input-wrap {
-  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 0 0 173px;
   width: 173px;
   height: 35px;
+  border-radius: 4px;
+  background-color: var(--free-white);
 }
 
 .free-register-page #product-quantity {
-  width: 100%;
+  flex: 1 1 0;
+  width: 0;
+  min-width: 0;
   height: 35px;
-  padding: 0 35px 0 12px;
+  padding: 0 4px 0 12px;
+  border: 0;
+  background: transparent;
   text-align: right;
 }
 
 .free-register-page .quantity-unit {
-  position: absolute;
-  top: 0;
-  right: 12px;
-  height: 35px;
+  position: static;
+  flex: 0 0 auto;
   display: flex;
   align-items: center;
+  height: 35px;
+  padding: 0 12px 0 4px;
   color: var(--free-placeholder);
   font-size: 14px;
+  white-space: nowrap;
   pointer-events: none;
 }
 
@@ -367,6 +376,11 @@
 }
 
 /* 키보드 선택 표시 */
+.free-register-page .quantity-input-wrap:focus-within {
+  outline: 2px solid var(--free-text);
+  outline-offset: 2px;
+}
+
 .free-register-page input:focus-visible,
 .free-register-page select:focus-visible,
 .free-register-page textarea:focus-visible,
@@ -374,6 +388,10 @@
 .free-register-page .image-upload:focus-within .image-upload__label {
   outline: 2px solid var(--free-text);
   outline-offset: 2px;
+}
+
+.free-register-page #product-quantity:focus {
+  outline: none;
 }
 
 /* 마우스를 올렸을 때 */
