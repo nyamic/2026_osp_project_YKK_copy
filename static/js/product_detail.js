@@ -22,7 +22,7 @@ async function handleBuy() {
       credentials: "include",
     });
     if (res.ok) {
-      alert("구매되었습니다!");
+      alert("구매가 완료되었습니다!");
       btn.textContent = "구매완료";
       btn.disabled = true;
     } else if (res.status === 409) {
