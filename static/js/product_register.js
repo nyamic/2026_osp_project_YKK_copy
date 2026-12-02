@@ -8,6 +8,8 @@ const countBox = document.querySelector(".product-register-page .image-count");
 const navBox = document.querySelector(".product-register-page .image-navigation");
 const prevButton = document.getElementById("product-image-prev");
 const nextButton = document.getElementById("product-image-next");
+const addressSelect = document.getElementById("product-address");
+const customAddressInput = document.getElementById("custom-address");
 
 let selectedFiles = [];
 let currentIndex = 0;
@@ -60,4 +62,15 @@ nextButton.addEventListener("click", function () {
   if (selectedFiles.length === 0) return;
   currentIndex = (currentIndex + 1) % selectedFiles.length;
   updatePreview();
+});
+
+addressSelect.addEventListener("change", function () {
+    if (this.value === "직접 입력") {
+        customAddressInput.style.display = "block";
+        customAddressInput.required = true;
+    } else {
+        customAddressInput.style.display = "none";
+        customAddressInput.required = false;
+        customAddressInput.value = "";
+    }
 });

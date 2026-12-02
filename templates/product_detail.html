@@ -89,6 +89,10 @@
           {% if sold %}disabled{% endif %}>
         {{ '구매완료' if sold else '구매하기' }}
         </button>
+        <button type="button" class="btn btn--review"
+          onclick="location.href='/reviews/register?productName={{ name | urlencode }}'">
+          리뷰 등록
+        </button>
         {% endif %}
         <button type="button" class="btn btn--secondary" id="backBtn">뒤로가기</button>
       </div>

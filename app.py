@@ -172,6 +172,20 @@ def regist_product():
             </script>
             """
 
+        # 거래 장소 처리
+        address = data["address"]
+
+        if address == "직접 입력":
+            address = data.get("customAddress", "").strip()
+
+            if not address:
+                return """
+                <script>
+                    alert("거래 장소를 입력해주세요.");
+                    history.back();
+                </script>
+                """
+
         # 가격 검사
         try:
             price = int(data["productPrice"])
@@ -191,7 +205,7 @@ def regist_product():
         item_data = {
             "seller_id": user_id,
             "price": price,
-            "address": data["address"],
+            "address": address,
             "status": data["productStatus"],
             "category": data["category"],
             "description": data["productDescription"]
@@ -309,6 +323,8 @@ def register_user():
 def product_list():
     products = []
     list_error = None
+    location_options = ["ECC", "학관", "아산공학관", "중앙도서관", "한우리집"]
+    selected_locations = []
 
     if DB is None:
         list_error = "DB 설정이 없어 상품 목록을 불러올 수 없습니다."
@@ -316,6 +332,18 @@ def product_list():
         try:
             products = DB.get_products()
             heart_counts = DB.get_heart_counts()
+
+            default_locations = ["ECC", "학관", "아산공학관", "중앙도서관", "한우리집"]
+
+            custom_locations = sorted({
+                product["address"].strip()
+                for product in products
+                if product.get("address") and
+                product["address"].strip().casefold()
+                not in [loc.casefold() for loc in default_locations]
+            })
+
+            location_options = default_locations + custom_locations
 
             for product in products:
                 product["like_count"] = heart_counts.get(product["name"], 0)
@@ -330,7 +358,9 @@ def product_list():
             if "condition" not in request.args:
                 conditions = ["new", "like-new", "used"]
             if "location" not in request.args:
-                locations = ["ecc", "학관", "아산공학관"]
+                locations = location_options
+            if "__none__" in locations:
+                locations = []
             if "__none__" in conditions:
                 conditions = []
             if "__none__" in locations:
@@ -350,11 +380,11 @@ def product_list():
                     continue
                 if product["status"] not in conditions:
                     continue
-                address = product["address"].lower()
-                if not any(
-                    location.lower() in address
+                address = product["address"].strip().casefold()
+                if address not in[
+                    location.strip().casefold()
                     for location in locations
-                ):
+                ]:
                     continue
                 filtered_products.append(product)
 
@@ -411,6 +441,8 @@ def product_list():
         page=page,
         total_pages=total_pages,
         list_error=list_error,
+        location_options=location_options,
+        selected_locations=selected_locations
     ), (503 if list_error else 200)
 
 @app.route("/products/register")
@@ -496,12 +528,13 @@ def review_helpful(review_key):
     count, helped = result
     return jsonify({"helpful_count": count, "helped": helped})
 
-@app.route("/reviews/register")
+@app.route("/reviews/register", methods=["GET"])
 def review_register():
     if session.get("id") is None:
         return LOGIN_REQUIRED_MESSAGE, 401
-    return render_template("review_register.html", writer_id=session["id"])
-
+    product_name = request.args.get("productName", "").strip()
+    is_product_selected = bool(product_name)
+    return render_template("review_register.html", writer_id=session["id"], product_name=product_name, is_product_selected=is_product_selected)
 @app.route("/giveaways/register")
 def free_register():
     if session.get("id") is None:
