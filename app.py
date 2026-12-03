@@ -2,7 +2,7 @@ import os
 import json
 import re
 import uuid
-from datetime import datetime
+from datetime import date, datetime
 
 from flask import Flask, jsonify, render_template, request, session, abort, redirect, url_for
 from requests.exceptions import RequestException
@@ -535,6 +535,7 @@ def review_register():
     product_name = request.args.get("productName", "").strip()
     is_product_selected = bool(product_name)
     return render_template("review_register.html", writer_id=session["id"], product_name=product_name, is_product_selected=is_product_selected)
+
 @app.route("/giveaways/register")
 def free_register():
     if session.get("id") is None:
@@ -756,6 +757,15 @@ def free_submit_post():
     writer_id = session.get("id")
     if writer_id is None:
         return LOGIN_REQUIRED_MESSAGE, 401
+
+    sharing_date = (request.form.get("sharingDate") or "").strip()
+    try:
+         parsed_date = date.fromisoformat(sharing_date)
+    except ValueError:
+        return alert_back("나눔 날짜를 올바르게 선택해 주세요.")
+
+    if parsed_date < date.today():
+        return alert_back("오늘 이전 날짜는 선택할 수 없습니다.")
 
     data = request.form.to_dict()
     data["writerId"] = writer_id
