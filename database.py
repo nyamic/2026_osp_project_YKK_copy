@@ -3,6 +3,7 @@ import time
 import pyrebase
 import json
 import hashlib
+import re
 from urllib.parse import quote
 import requests
 
@@ -72,18 +73,37 @@ class DBhandler:
                 return False
         return True
 
+    def find_user_conflict(self, user_id, email, phone):
+        email = email.strip().lower()
+        phone_digits = re.sub(r"\D", "", phone)
+        users = self.db.child("user").get().val() or {}
+        for user in users.values():
+            if not isinstance(user, dict):
+                continue
+            if user.get("id") == user_id:
+                return "id"
+            if str(user.get("email", "")).strip().lower() == email:
+                return "email"
+            if re.sub(r"\D", "", str(user.get("phone", ""))) == phone_digits:
+                return "phone"
+        return None
+
     def insert_user(self, data, pw):
+        """가입에 성공하면 None, 중복이 있으면 겹친 항목 이름을 돌려준다."""
         user_id = str(data['id']).strip()
-        if not self.user_duplicate_check(user_id):
-            return False
+        email = data['email'].strip()
+        phone = data['phone'].strip()
+        conflict = self.find_user_conflict(user_id, email, phone)
+        if conflict:
+            return conflict
         user_info = {
             "id": user_id,
             "pw": hashlib.sha256(pw.encode('utf-8')).hexdigest(),
-            "email": data['email'].strip(),
-            "phone": data['phone'].strip()
+            "email": email,
+            "phone": phone
         }
         self.db.child("user").push(user_info)
-        return True
+        return None
 
     def find_user(self, id_string, pw):
         pw_hash = hashlib.sha256(pw.encode('utf-8')).hexdigest()

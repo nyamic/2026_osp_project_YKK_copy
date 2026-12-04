@@ -312,8 +312,10 @@ def register_user():
         return alert_back("올바른 이메일 주소를 입력해 주세요.")
     if not re.fullmatch(r"\d{2,3}-\d{3,4}-\d{4}", data["phone"].strip()):
         return alert_back("올바른 전화번호를 입력해 주세요.")
-    if not DB.insert_user(data, data["pw"]):
-        return alert_back("이미 사용 중인 아이디입니다.")
+    conflict = DB.insert_user(data, data["pw"])
+    if conflict:
+        label = {"id": "아이디", "email": "이메일", "phone": "전화번호"}[conflict]
+        return alert_back(f"이미 사용 중인 {label}입니다.")
     return (
         '<script>alert("회원가입이 완료되었습니다. 로그인해 주세요."); '
         f'location.href = "{url_for("login")}";</script>'
