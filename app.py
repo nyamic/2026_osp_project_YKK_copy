@@ -172,6 +172,15 @@ def regist_product():
             </script>
             """
 
+        product_name = data["productName"].strip()
+        if not product_name or re.search(r"[.$#\[\]/]", product_name):
+            return """
+            <script>
+                alert("상품명에는 . $ # [ ] / 문자를 사용할 수 없습니다.");
+                history.back();
+            </script>
+            """
+
         # 거래 장소 처리
         address = data["address"]
 
@@ -211,7 +220,18 @@ def regist_product():
             "description": data["productDescription"]
         }
         # DB 등록
-        DB.insert_item(data["productName"], item_data, img_names)
+        if not DB.insert_item(product_name, item_data, img_names):
+            for img_name in img_names:
+                try:
+                    os.remove(os.path.join("static/images", img_name))
+                except OSError:
+                    pass
+            return """
+            <script>
+                alert("이미 같은 이름의 상품이 있습니다. 다른 상품명을 입력해주세요.");
+                history.back();
+            </script>
+            """
 
         return redirect(url_for("product_list"))
 

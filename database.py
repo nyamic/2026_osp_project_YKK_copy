@@ -62,8 +62,11 @@ class DBhandler:
             "created_at": int(time.time())
         }
 
+        if self.db.child("item").child(name).get().val() is not None:
+            return False
         self.db.child("item").child(name).set(item_info)
         return True
+
     def user_duplicate_check(self, id_string):
         users = self.db.child("user").get()
         if users.val() is None:
